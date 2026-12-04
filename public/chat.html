@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="리포트 결과에 질문하고 그래프와 통계를 확인하세요.">
+  <title>Panel Lab · 리포트 대화</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script type="module" src="/chat.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/dashboard">PANEL <span>LAB</span></a><nav aria-label="버전 선택"><a href="/dashboard">대시보드 · 리포트</a><a href="/chat" aria-current="page">리포트 대화</a></nav></header>
+  <main class="workspace">
+    <aside class="source-panel">
+      <p class="eyebrow">REPORT SOURCE</p><h1>리포트 대화</h1><p class="intro">리포트에 질문하고<br>통계와 그래프를 확인하세요.</p>
+      <section class="source-card" aria-labelledby="source-title"><div class="source-heading"><h2 id="source-title">분석할 리포트</h2><span id="source-badge" class="badge">선택 전</span></div><strong id="product-title">리포트를 선택하세요</strong><p id="source-meta">대시보드 결과를 가져오거나 JSON을 불러오세요.</p><div class="source-actions"><button id="use-dashboard">대시보드 결과</button><button id="upload-report">JSON 불러오기</button><button id="use-sample" class="text-button">샘플로 살펴보기</button></div><input id="report-file" type="file" accept="application/json,.json" hidden></section>
+      <p class="source-note">샘플과 실제 실행 결과를 구분합니다. 통계는 유효 응답만 사용하며, 누락 응답은 별도로 표시합니다.</p>
+      <div class="capabilities"><h2>이렇게 물어보세요</h2><ul><li>집단별 평균·긍정 비율 비교</li><li>구매의향 점수 분포</li><li>제안 가격과 구매의향 관계</li><li>표·막대·선·원·산점도</li></ul></div>
+      <a class="back-link" href="/dashboard">← 제품 브리프와 전체 리포트</a>
+    </aside>
+    <section class="conversation" aria-label="리포트 질문과 답변">
+      <div class="conversation-bar"><span><i></i> REPORT EXPLORER</span><button id="clear-chat" class="text-button">대화 지우기</button></div>
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"><div class="welcome"><span class="welcome-mark">↗</span><p class="eyebrow">ASK YOUR REPORT</p><h2>어떤 결과가 궁금한가요?</h2><p>질문을 입력하면 리포트 데이터로<br>그래프와 통계를 구성합니다.</p><div class="suggestions"><button data-question="연령별 평균 구매의향을 막대그래프로 보여줘">연령별 구매의향 ↗</button><button data-question="성별 긍정 반응 비율을 비교해줘">성별 긍정 비율 ↗</button><button data-question="구매의향 점수별 인원을 원그래프로 보여줘">점수 분포 ↗</button><button data-question="제안 가격과 구매의향을 산점도로 보여줘">가격과 구매의향 ↗</button></div></div></div>
+      <div class="composer-area"><p id="connection-status" role="status">Gemini 연결 설정을 확인하고 있습니다.</p><form id="chat-form"><label class="sr-only" for="question">리포트에 질문하기</label><textarea id="question" maxlength="2000" rows="2" placeholder="예: 30대 여성의 구매의향과 제안 가격을 표로 보여줘" required></textarea><button id="send" type="submit" aria-label="질문 보내기">↑</button></form><p class="composer-note">질문과 분석 항목만 Gemini로 전송합니다. 수치는 서버에서 계산합니다.</p><p id="error" class="error" role="alert" hidden></p></div>
+    </section>
+  </main>
+</body>
+</html>

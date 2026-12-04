@@ -2,6 +2,8 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { askReport } from './analytics.mjs';
+import { sampleReport, validateReport } from './report-engine.mjs';
 
 const equal = (a, b) => {
   const x = Buffer.from(a), y = Buffer.from(b);
@@ -34,11 +36,40 @@ export function createApp(env = process.env) {
     }
     try {
       if (req.method === 'GET' && path === '/api/config') {
-        return json(res, 200, { analysis_available: Boolean(webhook) });
+        return json(res, 200, { analysis_available: Boolean(webhook), chat_available: Boolean(env.GEMINI_API) });
       }
-      if (req.method === 'GET' && (path === '/' || path === '/index.html')) {
+      if (req.method === 'GET' && (path === '/' || path === '/index.html' || path === '/dashboard')) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         return res.end(await readFile(new URL('./public/index.html', import.meta.url)));
+      }
+      const files = { '/chat': ['chat.html', 'text/html'], '/chat.js': ['chat.js', 'text/javascript'], '/chat.css': ['chat.css', 'text/css'], '/charts.js': ['charts.js', 'text/javascript'] };
+      if (req.method === 'GET' && Object.hasOwn(files, path)) {
+        const [file, type] = files[path];
+        res.setHeader('Content-Type', type + '; charset=utf-8');
+        return res.end(await readFile(new URL('./public/' + file, import.meta.url)));
+      }
+      if (req.method === 'GET' && path === '/api/sample-report') return json(res, 200, sampleReport());
+      if (req.method === 'POST' && ['/api/report-chat', '/api/report-check'].includes(path)) {
+        if (req.headers.origin && ![`https://${req.headers.host}`, `http://${req.headers.host}`].includes(req.headers.origin)) return json(res, 403, { message: '허용되지 않은 요청입니다.' });
+        if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { message: 'JSON 요청이 필요합니다.' });
+        let size = 0;
+        const chunks = [];
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 1024 * 1024) return json(res, 413, { message: '1MB 이하 리포트를 사용해주세요.' });
+          chunks.push(chunk);
+        }
+        let input;
+        try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(res, 400, { message: 'JSON 형식을 확인하세요.' }); }
+        if (!input || typeof input !== 'object') return json(res, 400, { message: '요청 형식을 확인하세요.' });
+        if (path === '/api/report-check') {
+          try {
+            const data = validateReport(input.report);
+            return json(res, 200, { run_id: data.run_id, source: data.source, valid: data.rows.length, excluded: data.excluded, missing: data.missing, product: data.report.product.product });
+          } catch { return json(res, 400, { message: '현재 패널 버전의 완료 결과 JSON이 필요합니다.' }); }
+        }
+        try { return json(res, 200, await askReport(input, env)); }
+        catch (error) { return json(res, error.status || 502, { message: error.status ? error.message : '분석 요청을 처리하지 못했습니다.' }); }
       }
       if (path !== '/api/panel-runs') return json(res, 404, { message: 'Not found' });
       if (req.method !== 'POST') return json(res, 405, { message: 'Method not allowed' });
