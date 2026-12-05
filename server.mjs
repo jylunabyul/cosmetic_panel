@@ -42,7 +42,7 @@ export function createApp(env = process.env) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         return res.end(await readFile(new URL('./public/index.html', import.meta.url)));
       }
-      const files = { '/chat': ['chat.html', 'text/html'], '/chat.js': ['chat.js', 'text/javascript'], '/chat.css': ['chat.css', 'text/css'], '/charts.js': ['charts.js', 'text/javascript'] };
+      const files = { '/chat': ['chat.html', 'text/html'], '/chat.js': ['chat.js', 'text/javascript'], '/chat.css': ['chat.css', 'text/css'], '/charts.js': ['charts.js', 'text/javascript'], '/runtime-config.js': ['runtime-config.js', 'text/javascript'], '/backend.js': ['backend.js', 'text/javascript'] };
       if (req.method === 'GET' && Object.hasOwn(files, path)) {
         const [file, type] = files[path];
         res.setHeader('Content-Type', type + '; charset=utf-8');

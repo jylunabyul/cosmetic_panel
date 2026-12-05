@@ -1,0 +1,34 @@
+import { readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
+import { sampleReport } from '../report-engine.mjs';
+
+const out = new URL('../dist/pages/', import.meta.url);
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
+const read = file => readFile(new URL('../public/' + file, import.meta.url), 'utf8');
+const dashboard = await read('index.html');
+const scripts = [...dashboard.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+const panel = scripts.find(s => s[1].includes('panel-data'))[2];
+const core = scripts.filter(s => !s[1].includes('panel-data')).map(s => s[2]).join('\n').split("'use strict';")[0];
+await writeFile(new URL('report-domain.js', out), `const panel=${panel};\n${core}\nexport { panel, Cosmetics, PanelDomain };\n`);
+const base = 'https://n8n-production-3e2d1.up.railway.app/webhook/';
+const config = { mode: 'pages', chatURL: base + 'panel-lab-report', analysisURL: '' };
+// Research endpoint stays opt-in until the n8n workflow is activated and live-tested.
+await writeFile(new URL('runtime-config.js', out), 'window.PANEL_CONFIG = ' + JSON.stringify(config) + ';\n');
+const relative = s => s.replaceAll('href="/dashboard"', 'href="./index.html"').replaceAll('href="/chat"', 'href="./chat.html"').replaceAll('href="/chat.css"', 'href="./chat.css"').replaceAll('src="/chat.js"', 'src="./chat.js"').replaceAll("from '/charts.js'", "from './charts.js'");
+let index = relative(dashboard).replace('</head>', '<script src="./runtime-config.js"></script></head>');
+index = index.replace("const state={category:'선케어',", "const state={accessToken:'',category:'선케어',");
+index = index.replace('id="server-url" type="text"', 'id="server-url" type="url"');
+index = index.replace('placeholder="/api/panel-runs"', `placeholder="${base}panel-lab-runs"`);
+index = index.replace('<div id="settings-error"', '<label for="analysis-token">n8n 접속 토큰 (Gemini 키 아님)</label><input id="analysis-token" type="password" autocomplete="off"><div id="settings-error"');
+index = index.replace("headers:{'Content-Type':'application/json'},body:JSON.stringify({product,", "headers:{'Content-Type':'application/json',...(state.accessToken?{'X-Panel-Token':state.accessToken}:{})},credentials:'omit',body:JSON.stringify({product,");
+index = index.replace("new URL(value||'/api/panel-runs',location.origin)", 'new URL(value)');
+index = index.replace("if(!['https:','http:'].includes(url.protocol)", "if(url.protocol!=='https:'");
+index = index.replace('state.mode=mode;state.endpoint=value;', "state.mode=mode;state.endpoint=value;state.accessToken=$('#analysis-token').value;");
+index = index.replace(/fetch\('\/api\/config',[\s\S]*?\.catch\(\(\)=>\{\}\);/, "// Static Pages: no Node API or server-side configuration fetch.\n");
+await writeFile(new URL('index.html', out), index);
+await writeFile(new URL('chat.html', out), relative(await read('chat.html')));
+await writeFile(new URL('chat.js', out), relative(await read('chat.js')));
+for (const file of ['chat.css', 'charts.js', 'backend.js']) await copyFile(new URL('../public/' + file, import.meta.url), new URL(file, out));
+await writeFile(new URL('sample-report.json', out), JSON.stringify(sampleReport()));
+await writeFile(new URL('.nojekyll', out), '');
+console.log('Built static GitHub Pages assets in dist/pages (no keys, no Node server required).');

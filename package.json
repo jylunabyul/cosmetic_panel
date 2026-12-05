@@ -4,5 +4,5 @@
   "version": "1.0.0",
   "type": "module",
   "engines": { "node": ">=24 <25" },
-  "scripts": { "start": "node --use-env-proxy server.mjs", "test": "node --test" }
+  "scripts": { "start": "node --use-env-proxy server.mjs", "test": "node --test", "build:pages": "node scripts/build-pages.mjs", "build:n8n": "node scripts/build-n8n.mjs" }
 }

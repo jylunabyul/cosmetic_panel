@@ -1,15 +1,12 @@
 import { chartSVG, format } from '/charts.js';
+import { backendJSON, pagesMode, getChatURL, setConnection } from './backend.js';
 
 const $ = s => document.querySelector(s);
 const state = { report: null, meta: null, questions: [], busy: false, available: false };
 const node = (tag, text, className) => { const el = document.createElement(tag); if (text != null) el.textContent = text; if (className) el.className = className; return el; };
 function error(message = '') { $('#error').textContent = message; $('#error').hidden = !message; }
 async function json(url, options = {}) {
-  const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
-  let body;
-  try { body = await res.json(); } catch { throw new Error('서버 응답을 확인해주세요.'); }
-  if (!res.ok) throw new Error(body.message || '요청을 처리하지 못했습니다.');
-  return body;
+  return backendJSON(url, options);
 }
 const post = (url, body, signal) => json(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
 function setBusy(value) {
@@ -107,6 +104,21 @@ $('#use-dashboard').addEventListener('click', async () => {
 });
 $('#use-sample').addEventListener('click', async () => { setBusy(true); try { await loadReport(await json('/api/sample-report')); } catch (e) { error(e.message); } finally { setBusy(false); } });
 setBusy(false);
+if (pagesMode) {
+  $('#backend-settings').hidden = false;
+  $('#backend-url').value = getChatURL();
+  $('#backend-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      setConnection($('#backend-url').value.trim(), $('#backend-token').value);
+      const config = await json('/api/config');
+      state.available = config.chat_available === true;
+      $('#connection-status').textContent = state.available ? 'n8n 연결됨 · 리포트 기반 통계' : 'n8n의 Gemini 설정을 확인해주세요.';
+      error();
+    } catch (e) { state.available = false; error(e.message); }
+    finally { setBusy(false); }
+  });
+}
 try { const config = await json('/api/config'); state.available = config.chat_available; $('#connection-status').textContent = state.available ? 'Gemini 설정됨 · 리포트 기반 통계' : '서버에 GEMINI_API 설정이 필요합니다.'; } catch { $('#connection-status').textContent = '분석 서버 연결을 확인해주세요.'; }
 try { const saved = sessionStorage.getItem('panel-lab-report'); if (saved) await loadReport(JSON.parse(saved)); } catch { error('저장된 리포트를 불러오지 못했습니다. JSON을 다시 선택해주세요.'); }
 setBusy(false);
