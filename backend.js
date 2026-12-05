@@ -1,0 +1,31 @@
+const config = window.PANEL_CONFIG || { mode: 'node' };
+export const pagesMode = config.mode === 'pages';
+let accessToken = '';
+export const getChatURL = () => sessionStorage.getItem('panel-lab-chat-url') || config.chatURL || '';
+export function setConnection(url, token) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('인증정보·쿼리 문자열 없는 HTTPS Webhook URL을 입력하세요.');
+  sessionStorage.setItem('panel-lab-chat-url', parsed.href);
+  accessToken = token;
+}
+export async function backendJSON(url, options = {}) {
+  if (pagesMode && ['/api/report-check', '/api/sample-report'].includes(url)) {
+    const { PanelDomain, panel } = await import('./report-domain.js');
+    if (url === '/api/sample-report') return PanelDomain.demo({ product: '에어리 데일리 선크림', category: '선케어', price: 24000, target: '전체' }, panel, 'sample-pages');
+    const report = PanelDomain.normalize(JSON.parse(options.body).report, panel, 'import');
+    return { run_id: report.run_id, source: report.ui_source === 'demo' ? 'sample' : 'import', valid: report.stats.n_valid, excluded: report.responses.length - report.stats.n_valid, missing: 50 - report.responses.length, product: report.product.product };
+  }
+  let target = url;
+  if (pagesMode) {
+    target = getChatURL();
+    if (!target) throw new Error('n8n Webhook 연결을 설정해주세요.');
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessToken) headers['X-Panel-Token'] = accessToken;
+    options = { ...options, method: 'POST', credentials: 'omit', headers, body: url === '/api/config' ? JSON.stringify({ action: 'status' }) : options.body };
+  }
+  const response = await fetch(target, { cache: 'no-store', credentials: 'same-origin', ...options });
+  let body;
+  try { body = await response.json(); } catch { throw new Error('n8n이 JSON을 반환하지 않았습니다. Production Webhook URL을 확인하세요.'); }
+  if (!response.ok) throw new Error(body.message || `연결 실패 (${response.status}). n8n 활성화·접속 토큰·CORS 설정을 확인하세요.`);
+  return body;
+}
