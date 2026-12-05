@@ -52,7 +52,8 @@ const strategyPrompt = '합성 패널의 유효 응답과 코드 통계만 근�
 const research = [webhook('panel-lab-runs'), code('Create panel tasks', shared + requestAdapter + `
 const input=$input.first().json.body;
 if(!input?.product?.product || JSON.stringify(input).length>32000)throw Error('제품 입력을 확인하세요.');
-const ctx=Cosmetics.parseInput(JSON.stringify(input.product),{model:'gemini-2.5-flash',context_token_limit:128000,panel_max_completion_tokens:2048,analysis_max_completion_tokens:8192,smoke_test_count:50,validation_source:'live'},'n8n-'+$execution.id);
+if(input.product.sample_size!=null&&(!Number.isInteger(input.product.sample_size)||input.product.sample_size<1||input.product.sample_size>50))throw Error('동기 실행의 평가 인원은 1~50명입니다.');
+const ctx=Cosmetics.parseInput(JSON.stringify(input.product),{model:'gemini-2.5-flash',context_token_limit:128000,panel_max_completion_tokens:2048,analysis_max_completion_tokens:8192,smoke_test_count:50,sample_size:input.product.sample_size??50,validation_source:'live'},'n8n-'+$execution.id);
 if(!ctx.valid)throw Error(ctx.output);
 return Cosmetics.tasks(ctx,panel).map(task=>({json:{task,geminiBody:makeBody(task,${JSON.stringify(panelPrompt)})}}));
 `, 250), http('Gemini panel responses', 500, 0, true), code('Aggregate panel responses', shared + requestAdapter + `

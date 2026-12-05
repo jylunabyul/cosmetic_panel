@@ -51,6 +51,7 @@ function renderResult(result, bubble) {
   bubble.textContent = '';
   const card = node('section', null, 'result-card');
   card.append(node('h3', result.title), node('p', `${result.source === 'sample' ? 'SAMPLE · ' : '불러온 리포트 · '}유효 ${result.summary.count}명 · 제외 ${result.excluded}명 · 누락 ${result.missing}명`, 'result-meta'));
+  if (result.sampling) card.append(node('p', `소비자 풀 ${result.sampling.pool_size.toLocaleString()}명 · 조건 일치 ${result.sampling.eligible_count}명 중 ${result.sampling.selected_count}명 무작위 추출`, 'filter-note'));
   const filterText = Object.entries(result.filters).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${({ age_band: '연령', sex: '성별', region: '지역', min_intent: '최소 구매의향', max_intent: '최대 구매의향' })[k]}: ${v}`).join(' · ');
   if (filterText) card.append(node('p', filterText, 'filter-note'));
   const stats = node('div', null, 'stat-grid');

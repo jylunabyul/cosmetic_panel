@@ -50,11 +50,14 @@ test('generated research pipeline assembles and normalizes a completed report fr
   const sample = JSON.parse(JSON.stringify(sampleReport()));
   const tasks = execute(flow, 'Create panel tasks', [{ body: { product: { product: sample.product.product, category: '선케어', price: 24000, target: '전체' } } }]);
   const asGemini = answer => ({ statusCode: 200, body: { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(answer) }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 20, totalTokenCount: 30 } } });
-  const answers = tasks.map((t, i) => asGemini({ ...sample.responses[i].answer, run_id: t.json.task.run_id }));
+  const answers = tasks.map(t => asGemini({ ...sample.responses[0].answer, persona_id:t.json.task.persona.persona_id, run_id: t.json.task.run_id }));
   const aggregate = execute(flow, 'Aggregate panel responses', answers, { 'Create panel tasks': tasks.map(x => x.json) })[0].json;
   assert.equal(aggregate.ready, true);
   assert.equal(aggregate.task.stats.n_valid, 50);
-  const completed = execute(flow, 'Complete report', [asGemini(sample.strategy)], { 'Aggregate panel responses': [aggregate] })[0].json.payload;
+  const strategy=JSON.parse(JSON.stringify(sample.strategy));
+  const ids=tasks.slice(0,3).map(t=>t.json.task.persona.persona_id);
+  const rebase=x=>{if(x&&typeof x==='object'){if(x.evidence_ids)x.evidence_ids=ids;for(const value of Object.values(x))rebase(value);}};rebase(strategy);
+  const completed = execute(flow, 'Complete report', [asGemini(strategy)], { 'Aggregate panel responses': [aggregate] })[0].json.payload;
   assert.equal(completed.status, 'complete');
   assert.equal(completed.stats.n_valid, 50);
   const { validateReport } = await import('../report-engine.mjs');

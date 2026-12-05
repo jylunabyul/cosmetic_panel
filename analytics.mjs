@@ -46,10 +46,12 @@ export function calculate(data, plan) {
   if (!rows.length) notes.push('필터에 맞는 유효 응답이 없습니다.');
   if (chart === 'scatter' && rows.length && !rows.some(r => typeof r.fair_price === 'number')) notes.push('유효한 제안 가격이 없어 산점도를 그릴 수 없습니다.');
   if (data.source === 'sample') notes.push('샘플 응답 기반이며 실제 소비자 조사 결과가 아닙니다.');
+  const sampling = data.report?.sampling || data.sampling || null;
+  if (sampling?.composition?.additional_synthetic) notes.push(`추출된 소비자 중 ${sampling.composition.additional_synthetic}명은 별도 생성한 합성 시나리오이며 NVIDIA 원본 프로필이 아닙니다.`);
   return { supported: true, title: String(plan.title || metrics[plan.metric]).slice(0, 100), chart, dimension: plan.dimension, metric: plan.metric,
     dimension_label: dimensions[plan.dimension], metric_label: metrics[plan.metric], filters, series,
     points: chart === 'scatter' ? rows.filter(r => typeof r.fair_price === 'number').map(r => ({ label: r.id, x: r.fair_price, y: r.intent })) : [],
-    summary: summarize(rows), source: data.source, run_id: data.run_id, excluded: data.excluded, missing: data.missing, notes };
+    summary: summarize(rows), sampling, source: data.source, run_id: data.run_id, excluded: data.excluded, missing: data.missing, notes };
 }
 
 export function prepareQuery(input) {

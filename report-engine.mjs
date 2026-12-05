@@ -29,6 +29,6 @@ export function validateReport(value) {
     source: report.ui_source === 'demo' ? 'sample' : 'import',
     run_id: report.run_id,
     excluded: report.responses.length - rows.length,
-    missing: 50 - report.responses.length
+    missing: (report.expected_count || report.responses.length) - report.responses.length
   };
 }
