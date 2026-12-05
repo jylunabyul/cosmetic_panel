@@ -13,7 +13,7 @@ export async function backendJSON(url, options = {}) {
     const { PanelDomain, panel } = await import('./report-domain.js');
     if (url === '/api/sample-report') return PanelDomain.demo({ product: '에어리 데일리 선크림', category: '선케어', price: 24000, target: '전체' }, panel, 'sample-pages');
     const report = PanelDomain.normalize(JSON.parse(options.body).report, panel, 'import');
-    return { run_id: report.run_id, source: report.ui_source === 'demo' ? 'sample' : 'import', valid: report.stats.n_valid, excluded: report.responses.length - report.stats.n_valid, missing: 50 - report.responses.length, product: report.product.product };
+    return { run_id: report.run_id, source: report.ui_source === 'demo' ? 'sample' : 'import', valid: report.stats.n_valid, excluded: report.responses.length - report.stats.n_valid, missing: (report.expected_count || report.responses.length) - report.responses.length, product: report.product.product };
   }
   let target = url;
   if (pagesMode) {
