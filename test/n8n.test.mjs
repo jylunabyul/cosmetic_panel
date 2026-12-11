@@ -17,7 +17,7 @@ function execute(workflow, name, input, previous = {}) {
 test('generated n8n chat flow validates, requests a model plan and computes report statistics', async () => {
   const flow = await read('report-chat');
   assert.equal(flow.active, false);
-  assert.equal(flow.nodes[0].parameters.authentication, 'headerAuth');
+  assert.equal(flow.nodes[0].parameters.authentication, 'none');
   const status = execute(flow, 'Prepare query', [{ body: { action: 'status' } }]);
   assert.equal(status[0].json.payload.chat_available, true);
   const prepared = execute(flow, 'Prepare query', [{ body: { question: '성별 평균', report: JSON.parse(JSON.stringify(sampleReport())) } }])[0].json;

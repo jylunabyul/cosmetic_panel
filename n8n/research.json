@@ -13,13 +13,13 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "panel-lab-runs",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {
           "allowedOrigins": "https://jylunabyul.github.io"
         }
       },
-      "webhookId": "81c1fbf6-8158-4644-8c12-c000316a3c95"
+      "webhookId": "ea0b3d74-cb0c-43b0-9fc6-40477d0bd33a"
     },
     {
       "id": "create-panel-tasks",
@@ -53,7 +53,7 @@
           },
           "conditions": [
             {
-              "id": "7a542804-d31b-4e6a-82fd-272ab43c0837",
+              "id": "6f29cc3b-4df9-450b-a992-24b4d15c542d",
               "leftValue": "={{ $json.kind === \"research\" }}",
               "rightValue": true,
               "operator": {
@@ -156,7 +156,7 @@
           },
           "conditions": [
             {
-              "id": "7f54ab50-4463-468b-91f2-952c93153f78",
+              "id": "84644241-50d3-4098-b131-7ba71e3a87ee",
               "leftValue": "={{ $json.ready }}",
               "rightValue": true,
               "operator": {
@@ -243,7 +243,7 @@
               },
               {
                 "name": "Access-Control-Allow-Headers",
-                "value": "Content-Type, X-Panel-Token"
+                "value": "Content-Type"
               },
               {
                 "name": "Access-Control-Allow-Methods",

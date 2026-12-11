@@ -13,13 +13,13 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "panel-lab-report",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {
           "allowedOrigins": "https://jylunabyul.github.io"
         }
       },
-      "webhookId": "48084143-1b6b-437b-a804-460f809124d7"
+      "webhookId": "207a09cf-6631-48ea-a753-7db01d1e035f"
     },
     {
       "id": "prepare-query",
@@ -53,7 +53,7 @@
           },
           "conditions": [
             {
-              "id": "c69609d6-1588-4c8a-ad26-21701aa35bdd",
+              "id": "e1d6a91d-2d93-4739-b1ef-13825f16437b",
               "leftValue": "={{ $json.kind === \"chat\" }}",
               "rightValue": true,
               "operator": {
@@ -140,7 +140,7 @@
               },
               {
                 "name": "Access-Control-Allow-Headers",
-                "value": "Content-Type, X-Panel-Token"
+                "value": "Content-Type"
               },
               {
                 "name": "Access-Control-Allow-Methods",

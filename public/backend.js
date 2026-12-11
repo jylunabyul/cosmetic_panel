@@ -22,14 +22,14 @@ export async function backendJSON(url, options = {}) {
     target = getChatURL();
     if (!target) throw new Error('n8n Webhook 연결을 설정해주세요.');
     const headers = { 'Content-Type': 'application/json' };
-    if (accessToken) headers['X-Panel-Token'] = accessToken;
+    if (!productionMode && accessToken) headers['X-Panel-Token'] = accessToken;
     options = { ...options, method: 'POST', credentials: 'omit', headers, body: url === '/api/config' ? JSON.stringify({ action: 'status' }) : options.body };
   }
   const response = await fetch(target, { cache: 'no-store', credentials: 'same-origin', ...options });
-  if ([401, 403].includes(response.status)) throw new Error('분석 접속 코드를 확인해주세요.');
+  if ([401, 403].includes(response.status)) throw new Error('분석 서버가 요청을 거부했습니다. 서버 설정을 확인해주세요.');
   if (response.status === 404) throw new Error('분석 서비스가 활성화되지 않았습니다. 관리자에게 문의해주세요.');
   let body;
   try { body = await response.json(); } catch { throw new Error('n8n이 JSON을 반환하지 않았습니다. Production Webhook URL을 확인하세요.'); }
-  if (!response.ok) throw new Error(body.message || `연결 실패 (${response.status}). n8n 활성화·접속 토큰·CORS 설정을 확인하세요.`);
+  if (!response.ok) throw new Error(body.message || `연결 실패 (${response.status}). n8n 활성화·CORS 설정을 확인하세요.`);
   return body;
 }

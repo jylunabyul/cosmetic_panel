@@ -15,7 +15,7 @@ const core = scripts.filter(s => !s[1].includes('panel-data')).map(s => s[2]).jo
 await writeFile(new URL('report-domain.js', out), `const panel=${panel};\n${core}\nexport { panel, Cosmetics, PanelDomain };\n`);
 const base = 'https://n8n-production-3e2d1.up.railway.app/webhook/';
 const config = { mode: 'pages', chatURL: base + 'panel-lab-report', analysisURL: base + 'panel-lab-runs', production: true, buildVersion };
-// Production UI requires an authenticated n8n readiness check before running.
+// Production uses public n8n Webhooks; all model credentials stay server-side.
 await writeFile(new URL('runtime-config.js', out), 'window.PANEL_CONFIG = ' + JSON.stringify(config) + ';\n');
 const relative = s => s.replaceAll('href="/dashboard"', 'href="./index.html"').replaceAll('href="/chat"', 'href="./chat.html"').replaceAll('href="/chat.css"', 'href="./chat.css"').replaceAll('src="/chat.js"', 'src="./chat.js"').replaceAll("from '/charts.js'", "from './charts.js'");
 let index = relative(dashboard).replace('</head>', '<script src="./runtime-config.js"></script></head>');

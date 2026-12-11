@@ -10,8 +10,7 @@
     "chat": "/webhook/panel-lab-report"
   },
   "validation": {
-    "authenticated_status_http": 200,
-    "unauthenticated_http": 403,
+    "unauthenticated_http": 200,
     "public_origin_preflight_http": 204,
     "research_status": "complete",
     "research_valid": 1000,
@@ -35,5 +34,6 @@
     "strategy_evidence_count": 40
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "e1b77e485782"
+  "frontend_build": "2799965fcbdb",
+  "access": "public: no login or access code, as requested by owner"
 }
