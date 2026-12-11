@@ -73,3 +73,5 @@ return [{json:{status:200,payload:Cosmetics.render(task)}}];
 link('Webhook','Create panel tasks');link('Create panel tasks','Needs research');link('Needs research','Gemini panel responses',0);link('Needs research','Prepare completion',1);link('Gemini panel responses','Aggregate panel responses');link('Aggregate panel responses','Prepare completion');link('Prepare completion','Has valid responses');link('Has valid responses','Gemini strategy',0);link('Has valid responses','Complete report',1);link('Gemini strategy','Complete report');link('Complete report','Respond');
 await writeFile(new URL('n8n/research.json', root), JSON.stringify({ name: 'Panel Lab · Research API', nodes: research, connections, settings, active: false }, null, 2));
 console.log('Built inactive n8n workflows with 100/500/1,000-person batched job support.');
+
+await import("./build-agent-workflow.mjs");

@@ -54,6 +54,46 @@ def main():
         state["gemini_credential"] = {"id": result["id"], "name": result["name"]}
         save()
         print("Created Gemini credential (value not logged).", flush=True)
+    if (ROOT / "n8n/panel-agent.json").exists():
+        target = "2tln6jZE6UnkUTgD"
+        current = call("GET", "/workflows/" + target)
+        private_write(ROOT / ".env.n8n-backup-owner-agent", json.dumps(current))
+        source = json.loads((ROOT / "n8n/panel-agent.json").read_text())
+        for node in source["nodes"]:
+            node.pop("credentials", None)
+            if node["type"] in ["n8n-nodes-base.httpRequest", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini"]:
+                node["credentials"] = {"googlePalmApi": state["gemini_credential"]}
+                if node["type"] == "n8n-nodes-base.httpRequest":
+                    node["parameters"].pop("headerParameters", None)
+                    node["parameters"]["sendHeaders"] = False
+                    node["parameters"]["authentication"] = "predefinedCredentialType"
+                    node["parameters"]["nodeCredentialType"] = "googlePalmApi"
+        payload = {k: source[k] for k in ["name", "nodes", "connections", "settings"]}
+        retired = []
+        try:
+            for role in ["research", "chat"]:
+                old = state.get(role + "_workflow")
+                if old and old != target:
+                    existing = call("GET", "/workflows/" + old)
+                    if existing.get("active"):
+                        call("POST", "/workflows/" + old + "/deactivate", {})
+                        retired.append(old)
+            call("PUT", "/workflows/" + target, payload)
+            call("POST", "/workflows/" + target + "/activate", {})
+            if not call("GET", "/workflows/" + target).get("active"):
+                raise RuntimeError("Owner workflow activation was not confirmed")
+        except Exception:
+            restore = {k: current[k] for k in ["name", "nodes", "connections", "settings"]}
+            call("PUT", "/workflows/" + target, restore)
+            if current.get("active"):
+                call("POST", "/workflows/" + target + "/activate", {})
+            for old in retired:
+                call("POST", "/workflows/" + old + "/activate", {})
+            raise
+        state["unified_workflow"] = target
+        save()
+        print("Activated owner Agent workflow: " + target + "; frontend API URLs unchanged.")
+        return
     for role, filename in [("chat", "report-chat.json"), ("research", "research.json")]:
         source = json.loads((ROOT / "n8n" / filename).read_text())
         for node in source["nodes"]:

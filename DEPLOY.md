@@ -19,14 +19,22 @@ The previous `.env.production-access` file and header credential are no longer u
 
 Active app workflows and validation metadata are recorded in `n8n/deployment.json` (no secret values):
 
-- POST `/webhook/panel-lab-runs`: authenticated readiness or product research.
-- POST `/webhook/panel-lab-report`: authenticated readiness or report question/chart.
+- POST `/webhook/panel-lab-runs`: public readiness or product research.
+- POST `/webhook/panel-lab-report`: public readiness or report question/chart.
 
 Both Webhooks are publicly callable without `X-Panel-Token`. CORS permits the frontend origin `https://jylunabyul.github.io`; it is not authentication. Public readiness requests return HTTP 200 without any access code.
 
 Gemini calls use a domain-restricted n8n Google Gemini credential. The deployment helper creates it from the Cloud `GEMINI_API` value without printing or committing the key. It does not require allowing Code nodes access to process environment variables. Other pre-existing n8n workflows and credentials are preserved.
 
 `status` requests consume no model calls. They verify workflow reachability, not provider quota; actual research/chat validation is required after material model/credential changes.
+
+## Owner-selected Agent workflow
+
+Production now runs both frontend APIs inside `2tln6jZE6UnkUTgD`, selected by the owner. The original panel Agent, strategy Agent, evaluation tools and per-person loop are retained. The old API workflows are deactivated rather than deleted. Frontend HTML, endpoint paths and sample buttons are unchanged. Only the request helper accepts the server-advertised 10-person chunk size, avoiding long Agent requests.
+
+`n8n/original-agent-template.json` preserves the original graph without credential references. `scripts/build-agent-workflow.mjs` upgrades its shared pool/validation logic and adds the frontend plan/batch/finalize and report-question routes, producing `n8n/panel-agent.json`. Deployment attaches private Gemini credentials to model/HTTP nodes, backs up the live workflow, transfers existing paths and activates the selected workflow. Future deployments target this workflow, not the retired API flows.
+
+The configured original model failed its access check; the connected model is `gemini-2.5-flash`. Chat trigger response mode is `lastNode`, because `responseNodes` intercepts API responses as chat waits in this mixed-trigger workflow. Wait-node units are explicitly seconds and missing frontend interval settings default to one second. Failure execution records are retained for diagnosis; successful execution data is not retained. Native Agent internal model/tool token counts are not collected by the report. Historical validation below refers to the previous HTTP-node backend unless marked as Agent validation.
 
 ## Source, builds and deployment
 
@@ -42,7 +50,7 @@ The deployment helper requires injected `n8n_cosmetic_panel` (n8n management API
 
 Pages publishes generated assets to `gh-pages` using a separate temporary Git index; it does not switch/reset the development checkout. GitHub Pages settings use **Deploy from a branch → gh-pages → /(root)**. A GitHub Pages build succeeds independently of n8n deployment; validate both.
 
-Success/error execution data retention is disabled for normal app executions. Reports are held in browser tab memory/session storage for same-tab transfer; export JSON to retain them. The backend does not provide persistent run archives or asynchronous job polling. Research uses the `client-batched-v1` protocol: plan the cohort once, evaluate sequential groups of at most 50, then finalize the complete report. Each browser request has a three-minute deadline. Progress and completed answers are saved in same-tab session storage for **이어서 분석**; the tab must stay open while running. This is browser-driven processing, not a durable background queue. A cancelled in-flight group may need re-evaluation. Provider retry delays are honored; authorization or quota errors retain progress and stop.
+Successful execution data retention is disabled; failed Agent executions are retained for diagnosis. Reports are held in browser tab memory/session storage for same-tab transfer; export JSON to retain them. The backend does not provide persistent run archives or asynchronous job polling. Research uses the `client-batched-v1` protocol: plan the cohort once, evaluate sequential groups of at most 10 in the Agent workflow (legacy HTTP templates use 50), then finalize the complete report. Each browser request has a three-minute deadline. Progress and completed answers are saved in same-tab session storage for **이어서 분석**; the tab must stay open while running. This is browser-driven processing, not a durable background queue. A cancelled in-flight group may need re-evaluation. Old 50-person plans must be restarted after the Agent migration. Provider retry delays are honored; authorization or quota errors retain progress and stop.
 
 ## Consumer pool and sampling
 
@@ -60,7 +68,7 @@ Reproduce the current mixed pool with `python3 scripts/build-scenario-pool.py`. 
 - Actual targeted research also passed: 50 selected from 95 target-matching candidates in the 1,000-profile pool.
 - Actual n8n report Q&A: the live 1,000-consumer report produced a pie chart with 468 men and 532 women (sum 1,000); HTTP 200.
 - Actual small-sample research and report Q&A also passed.
-- The original active workflow `2tln6jZE6UnkUTgD` retained its version and active state.
+- The original workflow was preserved during earlier deployment; it is now intentionally updated as the owner-selected production Agent workflow.
 - Automated unit tests and local production UI checks cover empty initial metrics, ignored cached samples, inactive-backend/provider errors without sample fallback, server result rendering, report transfer and mobile layout. Provider responses in local browser tests are mocked; the separate HTTP checks above used the real n8n/Gemini services.
 
 The current Cloud network blocks direct navigation to the GitHub Pages hostname. Public frontend deployment is verified through GitHub Pages build status/source commit and local static UI tests; direct public-page browser rendering from this Cloud instance is not claimed.

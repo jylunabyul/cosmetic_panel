@@ -2,14 +2,17 @@
   "backend": "https://n8n-production-3e2d1.up.railway.app",
   "frontend": "https://jylunabyul.github.io/cosmetic_panel/",
   "workflows": {
-    "research": "LfszTtk8sR41qIIk",
-    "chat": "63Pppcyc9BSyd1zC"
+    "research": "2tln6jZE6UnkUTgD",
+    "chat": "2tln6jZE6UnkUTgD"
   },
   "webhooks": {
     "research": "/webhook/panel-lab-runs",
     "chat": "/webhook/panel-lab-report"
   },
-  "validation": {
+  "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
+  "frontend_build": "18d382224794",
+  "access": "public: no login or access code, as requested by owner",
+  "legacy_http_validation": {
     "unauthenticated_http": 200,
     "public_origin_preflight_http": 204,
     "research_status": "complete",
@@ -36,7 +39,24 @@
     "public_research_smoke_status": "complete",
     "public_chat_valid": 1000
   },
-  "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "2799965fcbdb",
-  "access": "public: no login or access code, as requested by owner"
+  "retired_workflows": {
+    "research": "LfszTtk8sR41qIIk",
+    "chat": "63Pppcyc9BSyd1zC"
+  },
+  "validation": {
+    "status_http": 200,
+    "agent_smoke_valid": 1,
+    "agent_smoke_status": "complete",
+    "agent_strategy": true,
+    "chat_valid": 1000,
+    "chat_chart": "pie",
+    "unit_tests_passed": 25,
+    "frontend_unchanged": false,
+    "frontend_layout_unchanged": true,
+    "frontend_helper_change": "accept server chunk size 10 or legacy 50",
+    "agent_batch_size": 10,
+    "agent_batch_valid": 10,
+    "agent_batch_seconds": 27,
+    "mock_browser_research_valid": 1000
+  }
 }
