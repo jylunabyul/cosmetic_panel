@@ -14,12 +14,12 @@
     "unauthenticated_http": 403,
     "public_origin_preflight_http": 204,
     "research_status": "complete",
-    "research_valid": 50,
-    "research_expected": 50,
+    "research_valid": 1000,
+    "research_expected": 1000,
     "pool_size": 1000,
-    "eligible_count": 95,
+    "eligible_count": 1000,
     "chat_http": 200,
-    "chat_valid": 50,
+    "chat_valid": 1000,
     "chat_chart": "pie",
     "original_workflow_preserved": true,
     "job_protocol": "client-batched-v1",
@@ -29,7 +29,10 @@
       1000
     ],
     "mock_browser_research_valid": 1000,
-    "unit_tests_passed": 23
+    "unit_tests_passed": 23,
+    "research_elapsed_seconds": 1057,
+    "research_unique": 1000,
+    "strategy_evidence_count": 40
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
   "frontend_build": "e1b77e485782"

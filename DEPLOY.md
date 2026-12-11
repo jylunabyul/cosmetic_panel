@@ -54,9 +54,9 @@ Reproduce the current mixed pool with `python3 scripts/build-scenario-pool.py`. 
 
 ## Verified production behavior
 
-- Actual n8n research: 50 of 50 valid model answers, complete strategy report, no invalid responses; approximately 63 seconds.
-- Pool sampling: 50 selected from 95 target-matching candidates in the 1,000-profile pool.
-- Actual n8n report Q&A: the live 50-consumer report produced a pie-chart query result with 50 total responses, source labeled imported/live rather than sample.
+- Actual 1,000-consumer batched n8n research: 1,000 unique valid model answers, complete strategy report, no invalid responses; 1,057 seconds. Numerical statistics include all 1,000 valid responses; narrative strategy evidence uses 40.
+- Actual targeted research also passed: 50 selected from 95 target-matching candidates in the 1,000-profile pool.
+- Actual n8n report Q&A: the live 1,000-consumer report produced a pie chart with 468 men and 532 women (sum 1,000); HTTP 200.
 - Actual small-sample research and report Q&A also passed.
 - The original active workflow `2tln6jZE6UnkUTgD` retained its version and active state.
 - Automated unit tests and local production UI checks cover empty initial metrics, ignored cached samples, access gating, inactive-backend/provider errors without sample fallback, server result rendering, report transfer and mobile layout. Provider responses in local browser tests are mocked; the separate HTTP checks above used the real n8n/Gemini services.
