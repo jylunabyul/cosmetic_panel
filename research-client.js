@@ -27,12 +27,12 @@ export async function runResearchJob({ product, request, signal, progress = () =
     progress({ title: '분석 대상을 추출하고 있습니다', description: '선택한 타깃 조건으로 소비자 풀에서 무작위 추출합니다.', percent: 2, completed: 0 });
     const result = await send({ action: 'plan', product });
     const plan = result.plan;
-    if (!plan || plan.batch_size !== 50 || !Number.isInteger(plan.expected_count) || plan.expected_count < 1 || plan.expected_count > product.sample_size || plan.sampling?.selected_ids?.length !== plan.expected_count || new Set(plan.sampling.selected_ids).size !== plan.expected_count) throw Error('서버의 추출 계획을 확인해주세요.');
+    if (!plan || ![10, 50].includes(plan.batch_size) || !Number.isInteger(plan.expected_count) || plan.expected_count < 1 || plan.expected_count > product.sample_size || plan.sampling?.selected_ids?.length !== plan.expected_count || new Set(plan.sampling.selected_ids).size !== plan.expected_count) throw Error('서버의 추출 계획을 확인해주세요.');
     job = { version: 1, client_product: product, plan, responses: [], next_offset: 0 };
     persist(job);
   }
   const { plan } = job, ids = plan.sampling.selected_ids;
-  if (plan.batch_size !== 50 || !Number.isInteger(job.next_offset) || job.next_offset < 0 || job.next_offset % 50 || job.next_offset > Math.ceil(plan.expected_count / 50) * 50) throw Error('진행 기록의 분석 위치를 확인해주세요.');
+  if (![10, 50].includes(plan.batch_size) || !Number.isInteger(job.next_offset) || job.next_offset < 0 || job.next_offset % plan.batch_size || job.next_offset > Math.ceil(plan.expected_count / plan.batch_size) * plan.batch_size) throw Error('진행 기록의 분석 위치를 확인해주세요.');
   const responses = new Map(job.responses.map(r => [r.persona_id, r]));
   if (responses.size !== job.responses.length || [...responses.keys()].some(id => !ids.includes(id))) throw Error('진행 기록에 잘못된 소비자 ID가 있습니다.');
   const save = offset => { job.responses = ids.filter(id => responses.has(id)).map(id => responses.get(id)); job.next_offset = offset; persist(job); };
