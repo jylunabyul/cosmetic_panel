@@ -54,6 +54,8 @@ Reproduce the current mixed pool with `python3 scripts/build-scenario-pool.py`. 
 
 ## Verified production behavior
 
+- After removing access-code authentication: both status endpoints returned HTTP 200 without a token; an actual one-consumer Gemini research run completed with strategy, and report Q&A returned a 1,000-person pie chart without a token.
+
 - Actual 1,000-consumer batched n8n research: 1,000 unique valid model answers, complete strategy report, no invalid responses; 1,057 seconds. Numerical statistics include all 1,000 valid responses; narrative strategy evidence uses 40.
 - Actual targeted research also passed: 50 selected from 95 target-matching candidates in the 1,000-profile pool.
 - Actual n8n report Q&A: the live 1,000-consumer report produced a pie chart with 468 men and 532 women (sum 1,000); HTTP 200.

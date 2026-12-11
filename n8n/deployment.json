@@ -31,7 +31,10 @@
     "unit_tests_passed": 23,
     "research_elapsed_seconds": 1057,
     "research_unique": 1000,
-    "strategy_evidence_count": 40
+    "strategy_evidence_count": 40,
+    "public_research_smoke_valid": 1,
+    "public_research_smoke_status": "complete",
+    "public_chat_valid": 1000
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
   "frontend_build": "2799965fcbdb",
