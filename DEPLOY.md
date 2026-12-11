@@ -51,9 +51,9 @@ Before activation:
 
 Chat includes **n8n 연결 설정**. It defaults to the planned Production Webhook URL but requires the workflow to be active and a valid application access token. Enter the `X-Panel-Token` value there, not the Gemini key. The token is kept only in tab memory; re-enter after reload. A status call verifies the workflow can be reached, not Gemini quota/model health.
 
-Dashboard → **연결 설정** → select server mode, enter the activated research Production URL and its access token. It stays in demo mode until explicitly connected; this avoids calling an unverified or inactive endpoint automatically. The generator leaves `analysisURL` empty for this reason.
+The production dashboard defaults to the configured research Webhook and requires a successful authenticated readiness check before a run. Enter the analysis access code in **연결 설정**. Product fields and metrics start empty; old cached sample reports are not restored. Readiness failures and model errors do not fall back to sample data. The chat production view also hides the sample entry point and uses only the fixed configured backend host.
 
-The same-tab session carries the latest report between both versions. JSON import and labeled sample data work without any n8n connection. Session storage is not durable storage; export reports you need to keep. The chat page refuses incompatible report IDs/UUIDs and response schemas. Reports sent to n8n are capped around 1 MB; browser JSON uploads are capped at 900 KB.
+The same-tab session carries the latest report between both versions. JSON import remains supported. Sample helpers remain available for local development; the production view does not automatically load sample results. Session storage is not durable storage; export reports you need to keep. The chat page refuses incompatible report IDs/UUIDs and response schemas. Reports sent to n8n are capped around 1 MB; browser JSON uploads are capped at 900 KB.
 
 ## Live release checks
 
@@ -79,3 +79,11 @@ At each run, targeting filters the entire pool first. Selection uses seeded Fish
 Reports contain `sampling`: pool version/size, candidate count, requested/selected counts, seed, method, source composition and selected IDs. Normalization replays and validates this record. Counts, missing responses and percentages use the actual selected sample size, not 1,000. Different execution IDs produce different samples; the same seed and input replay the same selection. Legacy fixed-50 v0.9 reports retain their old ID/UUID mapping.
 
 After a pool or sampling change, regenerate both `npm run build:n8n` and `npm run build:pages`, test, and republish the static branch. The live n8n workflows must also be replaced with the updated exports after authorized sign-in; a Git push does not update n8n automatically.
+
+## Production preparation: 2026-12-11
+
+The Cloud runtime currently injects `GEMINI_API`; the saved optional user-provided requirement `n8n_cosmetic_panel` is declared but was absent from the actual process environment. n8n management API returned 401, and the planned production Webhooks returned 404/unregistered. Publishing an environment definition is separate from injecting a personal variable value into the current machine. Supply the n8n management credential securely through the environment or sign in through the shared Desktop; do not paste it in chat.
+
+The existing Gemini key was validated with the official models API (HTTP 200; gemini-2.5-flash available), a live chart query plan, and a live one-consumer-plus-strategy smoke check using the generated research request bodies. Both provider requests returned HTTP 200, the consumer answer validated, and the strategy report was completed. Those checks ran in Cloud, not through deployed n8n, and do not certify the production route.
+
+The production UI changes are prepared with an empty initial report, authentication/readiness gating, no implicit demo fallback and no restoration of cached samples. Activate/apply the updated n8n workflow and perform an authenticated Pages-origin CORS + actual research/chat run before publishing the updated production frontend. `status` only proves that the authenticated workflow is reachable; it does not consume model calls or verify model quota.

@@ -1,11 +1,13 @@
 const config = window.PANEL_CONFIG || { mode: 'node' };
 export const pagesMode = config.mode === 'pages';
+export const productionMode = pagesMode && config.production !== false;
 let accessToken = '';
-export const getChatURL = () => sessionStorage.getItem('panel-lab-chat-url') || config.chatURL || '';
+export const getChatURL = () => productionMode ? config.chatURL || '' : sessionStorage.getItem('panel-lab-chat-url') || config.chatURL || '';
 export function setConnection(url, token) {
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('인증정보·쿼리 문자열 없는 HTTPS Webhook URL을 입력하세요.');
-  sessionStorage.setItem('panel-lab-chat-url', parsed.href);
+  if (productionMode && parsed.href !== new URL(config.chatURL).href) throw new Error('운영 분석 서버 주소를 변경할 수 없습니다.');
+  if (!productionMode) sessionStorage.setItem('panel-lab-chat-url', parsed.href);
   accessToken = token;
 }
 export async function backendJSON(url, options = {}) {

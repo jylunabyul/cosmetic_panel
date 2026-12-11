@@ -45,6 +45,18 @@ test('generated n8n research flow creates 50 native Gemini requests and reports 
   assert.equal(report.status, 'partial');
 });
 
+test('research readiness and invalid input return before any model call', async () => {
+  const flow = await read('research');
+  const status = execute(flow, 'Create panel tasks', [{ body: { action: 'status' } }])[0].json;
+  assert.equal(status.kind, 'response');
+  assert.equal(status.payload.analysis_available, true);
+  assert.ok(!status.geminiBody);
+  const bad = execute(flow, 'Create panel tasks', [{ body: { product: { product: 'x', sample_size: 1000 } } }])[0].json;
+  assert.equal(bad.status, 400);
+  assert.ok(!bad.geminiBody);
+  assert.equal(flow.connections['Needs research'].main[1][0].node, 'Respond');
+});
+
 test('generated research pipeline assembles and normalizes a completed report from fixture model answers', async () => {
   const flow = await read('research');
   const sample = JSON.parse(JSON.stringify(sampleReport()));
