@@ -25,7 +25,7 @@ export function validateReport(value) {
     fair_price: r.answer.fair_price_krw
   }));
   return {
-    report, rows,
+    report: { product: report.product, sampling: report.sampling, expected_count: report.expected_count, panel_version: report.panel_version }, rows,
     source: report.ui_source === 'demo' ? 'sample' : 'import',
     run_id: report.run_id,
     excluded: report.responses.length - rows.length,

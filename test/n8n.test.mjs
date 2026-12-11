@@ -38,7 +38,7 @@ test('generated n8n research flow creates 50 native Gemini requests and reports 
   assert.equal(tasks[0].json.geminiBody.generationConfig.responseSchema.type, 'OBJECT');
   const aggregate = execute(flow, 'Aggregate panel responses', tasks.map(() => ({ statusCode: 429, body: {} })), { 'Create panel tasks': tasks.map(x => x.json) })[0].json;
   assert.equal(aggregate.ready, false);
-  const report = execute(flow, 'Complete report', [aggregate], { 'Aggregate panel responses': [aggregate] })[0].json.payload;
+  const report = execute(flow, 'Complete report', [aggregate], { 'Prepare completion': [aggregate] })[0].json.payload;
   assert.equal(report.responses.length, 50);
   assert.equal(report.stats.n_valid, 0);
   assert.equal(report.validation_source, 'live');
@@ -54,7 +54,7 @@ test('research readiness and invalid input return before any model call', async 
   const bad = execute(flow, 'Create panel tasks', [{ body: { product: { product: 'x', sample_size: 1000 } } }])[0].json;
   assert.equal(bad.status, 400);
   assert.ok(!bad.geminiBody);
-  assert.equal(flow.connections['Needs research'].main[1][0].node, 'Respond');
+  assert.equal(flow.connections['Needs research'].main[1][0].node, 'Prepare completion');
 });
 
 test('generated research pipeline assembles and normalizes a completed report from fixture model answers', async () => {
@@ -69,7 +69,7 @@ test('generated research pipeline assembles and normalizes a completed report fr
   const strategy=JSON.parse(JSON.stringify(sample.strategy));
   const ids=tasks.slice(0,3).map(t=>t.json.task.persona.persona_id);
   const rebase=x=>{if(x&&typeof x==='object'){if(x.evidence_ids)x.evidence_ids=ids;for(const value of Object.values(x))rebase(value);}};rebase(strategy);
-  const completed = execute(flow, 'Complete report', [asGemini(strategy)], { 'Aggregate panel responses': [aggregate] })[0].json.payload;
+  const completed = execute(flow, 'Complete report', [asGemini(strategy)], { 'Prepare completion': [aggregate] })[0].json.payload;
   assert.equal(completed.status, 'complete');
   assert.equal(completed.stats.n_valid, 50);
   const { validateReport } = await import('../report-engine.mjs');

@@ -7,7 +7,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const read = file => readFile(new URL('../public/' + file, import.meta.url), 'utf8');
 const dashboard = await read('index.html');
-const assetSources = await Promise.all(['chat.html', 'chat.js', 'chat.css', 'charts.js', 'backend.js'].map(read));
+const assetSources = await Promise.all(['chat.html', 'chat.js', 'chat.css', 'charts.js', 'backend.js', 'research-client.js'].map(read));
 const buildVersion = createHash('sha256').update(dashboard + assetSources.join('\n') + await readFile(new URL(import.meta.url), 'utf8')).digest('hex').slice(0, 12);
 const scripts = [...dashboard.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
 const panel = scripts.find(s => s[1].includes('panel-data'))[2];
@@ -27,13 +27,13 @@ index = index.replace(/fetch\('\/api\/config',[\s\S]*?\.catch\(\(\)=>\{\}\);/, "
 await writeFile(new URL('index.html', out), index);
 await writeFile(new URL('chat.html', out), relative(await read('chat.html')));
 await writeFile(new URL('chat.js', out), relative(await read('chat.js')));
-for (const file of ['chat.css', 'charts.js', 'backend.js']) await copyFile(new URL('../public/' + file, import.meta.url), new URL(file, out));
+for (const file of ['chat.css', 'charts.js', 'backend.js', 'research-client.js']) await copyFile(new URL('../public/' + file, import.meta.url), new URL(file, out));
 await writeFile(new URL('sample-report.json', out), JSON.stringify(sampleReport()));
 await writeFile(new URL('.nojekyll', out), '');
 // Keep cached prototype JS/config from mixing with a new production HTML page.
 for (const file of ['index.html', 'chat.html', 'chat.js', 'backend.js']) {
   let text = await readFile(new URL(file, out), 'utf8');
-  for (const asset of ['runtime-config.js', 'chat.css', 'chat.js', 'charts.js', 'backend.js', 'report-domain.js']) {
+  for (const asset of ['runtime-config.js', 'chat.css', 'chat.js', 'charts.js', 'backend.js', 'research-client.js', 'report-domain.js']) {
     for (const quote of ['"', "'"]) text = text.replaceAll('./' + asset + quote, './' + asset + '?v=' + buildVersion + quote);
   }
   await writeFile(new URL(file, out), text);

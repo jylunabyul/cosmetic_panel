@@ -96,7 +96,7 @@ $('#upload-report').addEventListener('click', () => $('#report-file').click());
 $('#report-file').addEventListener('change', async () => {
   const file = $('#report-file').files[0]; if (!file) return;
   setBusy(true);
-  try { if (file.size > 900000) throw new Error('900KB 이하의 완료 결과 JSON을 선택해주세요.'); await loadReport(JSON.parse(await file.text())); }
+  try { if (file.size > 5*1024*1024) throw new Error('5MB 이하의 완료 결과 JSON을 선택해주세요.'); await loadReport(JSON.parse(await file.text())); }
   catch (e) { error(e instanceof SyntaxError ? 'JSON 파일 형식을 확인해주세요.' : e.message); }
   finally { $('#report-file').value = ''; setBusy(false); }
 });

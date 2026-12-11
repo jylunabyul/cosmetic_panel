@@ -21,8 +21,16 @@
     "chat_http": 200,
     "chat_valid": 50,
     "chat_chart": "pie",
-    "original_workflow_preserved": true
+    "original_workflow_preserved": true,
+    "job_protocol": "client-batched-v1",
+    "preset_samples": [
+      100,
+      500,
+      1000
+    ],
+    "mock_browser_research_valid": 1000,
+    "unit_tests_passed": 23
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "1d00f9255bea"
+  "frontend_build": "e1b77e485782"
 }

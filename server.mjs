@@ -42,7 +42,7 @@ export function createApp(env = process.env) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         return res.end(await readFile(new URL('./public/index.html', import.meta.url)));
       }
-      const files = { '/chat': ['chat.html', 'text/html'], '/chat.js': ['chat.js', 'text/javascript'], '/chat.css': ['chat.css', 'text/css'], '/charts.js': ['charts.js', 'text/javascript'], '/runtime-config.js': ['runtime-config.js', 'text/javascript'], '/backend.js': ['backend.js', 'text/javascript'] };
+      const files = { '/chat': ['chat.html', 'text/html'], '/chat.js': ['chat.js', 'text/javascript'], '/chat.css': ['chat.css', 'text/css'], '/charts.js': ['charts.js', 'text/javascript'], '/runtime-config.js': ['runtime-config.js', 'text/javascript'], '/backend.js': ['backend.js', 'text/javascript'], '/research-client.js': ['research-client.js', 'text/javascript'] };
       if (req.method === 'GET' && Object.hasOwn(files, path)) {
         const [file, type] = files[path];
         res.setHeader('Content-Type', type + '; charset=utf-8');
@@ -56,7 +56,7 @@ export function createApp(env = process.env) {
         const chunks = [];
         for await (const chunk of req) {
           size += chunk.length;
-          if (size > 1024 * 1024) return json(res, 413, { message: '1MB 이하 리포트를 사용해주세요.' });
+          if (size > 5 * 1024 * 1024) return json(res, 413, { message: '5MB 이하 리포트를 사용해주세요.' });
           chunks.push(chunk);
         }
         let input;
@@ -82,12 +82,12 @@ export function createApp(env = process.env) {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 32768) { json(res, 413, { message: '요청 크기를 줄여주세요.' }); return; }
+        if (size > 5 * 1024 * 1024) { json(res, 413, { message: '요청 크기를 줄여주세요.' }); return; }
         chunks.push(chunk);
       }
       let input;
       try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(res, 400, { message: 'JSON 형식을 확인하세요.' }); }
-      if (!input?.product || typeof input.product.product !== 'string' || !input.product.product.trim()) {
+      if (!['plan','batch','finalize','status'].includes(input?.action) && (!input?.product || typeof input.product.product !== 'string' || !input.product.product.trim())) {
         return json(res, 400, { message: '제품 설명이 필요합니다.' });
       }
       const headers = { 'Content-Type': 'application/json' };
@@ -109,7 +109,7 @@ export function createApp(env = process.env) {
       }
       output += decoder.decode();
       const data = JSON.parse(output);
-      if (!Array.isArray(data.responses) && !Array.isArray(data.result?.responses)) {
+      if (!data.plan && data.analysis_available !== true && !Array.isArray(data.responses) && !Array.isArray(data.result?.responses)) {
         return json(res, 502, { message: 'n8n 응답 형식이 맞지 않습니다. 완료 결과 JSON이 필요합니다.' });
       }
       return json(res, 200, data);
