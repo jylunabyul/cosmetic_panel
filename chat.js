@@ -1,5 +1,5 @@
-import { chartSVG, format } from './charts.js?v=1d00f9255bea';
-import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=1d00f9255bea';
+import { chartSVG, format } from './charts.js?v=e1b77e485782';
+import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=e1b77e485782';
 
 const $ = s => document.querySelector(s);
 const state = { report: null, meta: null, questions: [], busy: false, available: false };
@@ -96,7 +96,7 @@ $('#upload-report').addEventListener('click', () => $('#report-file').click());
 $('#report-file').addEventListener('change', async () => {
   const file = $('#report-file').files[0]; if (!file) return;
   setBusy(true);
-  try { if (file.size > 900000) throw new Error('900KB 이하의 완료 결과 JSON을 선택해주세요.'); await loadReport(JSON.parse(await file.text())); }
+  try { if (file.size > 5*1024*1024) throw new Error('5MB 이하의 완료 결과 JSON을 선택해주세요.'); await loadReport(JSON.parse(await file.text())); }
   catch (e) { error(e instanceof SyntaxError ? 'JSON 파일 형식을 확인해주세요.' : e.message); }
   finally { $('#report-file').value = ''; setBusy(false); }
 });
