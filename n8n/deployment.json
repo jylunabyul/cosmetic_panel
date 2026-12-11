@@ -1,0 +1,28 @@
+{
+  "backend": "https://n8n-production-3e2d1.up.railway.app",
+  "frontend": "https://jylunabyul.github.io/cosmetic_panel/",
+  "workflows": {
+    "research": "LfszTtk8sR41qIIk",
+    "chat": "63Pppcyc9BSyd1zC"
+  },
+  "webhooks": {
+    "research": "/webhook/panel-lab-runs",
+    "chat": "/webhook/panel-lab-report"
+  },
+  "validation": {
+    "authenticated_status_http": 200,
+    "unauthenticated_http": 403,
+    "public_origin_preflight_http": 204,
+    "research_status": "complete",
+    "research_valid": 50,
+    "research_expected": 50,
+    "pool_size": 1000,
+    "eligible_count": 95,
+    "chat_http": 200,
+    "chat_valid": 50,
+    "chat_chart": "pie",
+    "original_workflow_preserved": true
+  },
+  "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
+  "frontend_build": "1d00f9255bea"
+}

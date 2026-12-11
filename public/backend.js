@@ -8,7 +8,7 @@ export function setConnection(url, token) {
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('인증정보·쿼리 문자열 없는 HTTPS Webhook URL을 입력하세요.');
   if (productionMode && parsed.href !== new URL(config.chatURL).href) throw new Error('운영 분석 서버 주소를 변경할 수 없습니다.');
   if (!productionMode) sessionStorage.setItem('panel-lab-chat-url', parsed.href);
-  accessToken = token;
+  accessToken = token.trim();
 }
 export async function backendJSON(url, options = {}) {
   if (pagesMode && ['/api/report-check', '/api/sample-report'].includes(url)) {
@@ -26,6 +26,8 @@ export async function backendJSON(url, options = {}) {
     options = { ...options, method: 'POST', credentials: 'omit', headers, body: url === '/api/config' ? JSON.stringify({ action: 'status' }) : options.body };
   }
   const response = await fetch(target, { cache: 'no-store', credentials: 'same-origin', ...options });
+  if ([401, 403].includes(response.status)) throw new Error('분석 접속 코드를 확인해주세요.');
+  if (response.status === 404) throw new Error('분석 서비스가 활성화되지 않았습니다. 관리자에게 문의해주세요.');
   let body;
   try { body = await response.json(); } catch { throw new Error('n8n이 JSON을 반환하지 않았습니다. Production Webhook URL을 확인하세요.'); }
   if (!response.ok) throw new Error(body.message || `연결 실패 (${response.status}). n8n 활성화·접속 토큰·CORS 설정을 확인하세요.`);

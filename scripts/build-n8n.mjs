@@ -28,7 +28,7 @@ try {
  return [{json:{kind:'chat',data:q.data,geminiBody:q.geminiBody}}];
 }catch(e){return [{json:{kind:'response',status:e.status||400,payload:{message:e.status?e.message:'완료 리포트와 질문 형식을 확인하세요.'}}}];}
 `;
-const nodes = [webhook('panel-lab-report'), code('Prepare query', chatPrepare, 250), branch('Needs Gemini', '={{ $json.kind === "chat" }}', 500), http('Gemini query plan', 750), code('Calculate result', shared + `
+const nodes = [webhook('panel-lab-report'), code('Prepare query', chatPrepare, 250), branch('Needs Gemini', '={{ $json.kind === "chat" }}', 500), http('Gemini query plan', 750), code('Calculate result', analytics + `
 const response=$input.first().json;
 const status=response.statusCode||0;
 if(status!==200)return [{json:{status:status===429?429:502,payload:{message:status===429?'Gemini 사용량 한도에 도달했습니다.':'Gemini 실행에 실패했습니다. n8n 설정을 확인하세요.'}}}];
@@ -59,12 +59,12 @@ const ctx=Cosmetics.parseInput(JSON.stringify(input.product),{model:'gemini-2.5-
 if(!ctx.valid)throw Error(ctx.output);
 return Cosmetics.tasks(ctx,panel).map(task=>({json:{kind:'research',task,geminiBody:makeBody(task,${JSON.stringify(panelPrompt)})}}));
 }catch(e){return [{json:{kind:'response',status:400,payload:{message:Cosmetics.safeMessage(e.message)}}}];}
-`, 250), branch('Needs research', '={{ $json.kind === "research" }}', 375), http('Gemini panel responses', 500, 0, true), code('Aggregate panel responses', shared + requestAdapter + `
+`, 250), branch('Needs research', '={{ $json.kind === "research" }}', 375), http('Gemini panel responses', 500, 0, true), code('Aggregate panel responses', core + requestAdapter + `
 const tasks=$('Create panel tasks').all().map(x=>x.json.task);
 const rows=$input.all().map((r,i)=>Cosmetics.inspect(tasks[i],asOpenAI(r.json)));
 const task=Cosmetics.aggregate(rows,tasks);
 return [{json:{task,ready:task.analysis_allowed,geminiBody:task.analysis_allowed?makeBody(task,${JSON.stringify(strategyPrompt)}):null}}];
-`, 750), branch('Has valid responses', '={{ $json.ready }}', 1000), http('Gemini strategy', 1250), code('Complete report', shared + requestAdapter + `
+`, 750), branch('Has valid responses', '={{ $json.ready }}', 1000), http('Gemini strategy', 1250), code('Complete report', core + requestAdapter + `
 const original=$('Aggregate panel responses').first().json.task;
 const task=original.analysis_allowed?Cosmetics.inspect(original,asOpenAI($input.first().json)):original;
 return [{json:{status:200,payload:Cosmetics.render(task)}}];
