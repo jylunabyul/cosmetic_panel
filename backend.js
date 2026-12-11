@@ -12,7 +12,7 @@ export function setConnection(url, token) {
 }
 export async function backendJSON(url, options = {}) {
   if (pagesMode && ['/api/report-check', '/api/sample-report'].includes(url)) {
-    const { PanelDomain, panel } = await import('./report-domain.js?v=18d382224794');
+    const { PanelDomain, panel } = await import('./report-domain.js?v=6ebb5f052a54');
     if (url === '/api/sample-report') return PanelDomain.demo({ product: '에어리 데일리 선크림', category: '선케어', price: 24000, target: '전체' }, panel, 'sample-pages');
     const report = PanelDomain.normalize(JSON.parse(options.body).report, panel, 'import');
     return { run_id: report.run_id, source: report.ui_source === 'demo' ? 'sample' : 'import', valid: report.stats.n_valid, excluded: report.responses.length - report.stats.n_valid, missing: (report.expected_count || report.responses.length) - report.responses.length, product: report.product.product };
