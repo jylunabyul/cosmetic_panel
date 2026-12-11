@@ -1,5 +1,5 @@
-import { chartSVG, format } from './charts.js?v=e1b77e485782';
-import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=e1b77e485782';
+import { chartSVG, format } from './charts.js?v=2799965fcbdb';
+import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=2799965fcbdb';
 
 const $ = s => document.querySelector(s);
 const state = { report: null, meta: null, questions: [], busy: false, available: false };
@@ -123,13 +123,8 @@ if (pagesMode) {
 }
 if (productionMode) {
   $('#use-sample').hidden = true;
-  $('#backend-url').hidden = true;
-  document.querySelector('label[for="backend-url"]').hidden = true;
-  document.querySelector('label[for="backend-token"]').textContent = '분석 접속 코드';
-  $('#backend-settings summary').textContent = '분석 서버 연결';
-  $('#connection-status').textContent = '분석 접속 코드를 연결해주세요.';
-} else {
-  try { const config = await json('/api/config'); state.available = config.chat_available; $('#connection-status').textContent = state.available ? 'Gemini 설정됨 · 리포트 기반 통계' : '서버에 GEMINI_API 설정이 필요합니다.'; } catch { $('#connection-status').textContent = '분석 서버 연결을 확인해주세요.'; }
+  $('#backend-settings').hidden = true;
 }
+try { const config = await json('/api/config'); state.available = config.chat_available === true; $('#connection-status').textContent = state.available ? '분석 서버 연결됨 · 리포트 기반 통계' : '분석 서버 설정을 확인해주세요.'; } catch { $('#connection-status').textContent = '분석 서버 연결을 확인해주세요.'; }
 try { const saved = sessionStorage.getItem('panel-lab-report'); if (saved) {const report=JSON.parse(saved);if(!productionMode||report.validation_source!=='mock')await loadReport(report);} } catch { error('저장된 리포트를 불러오지 못했습니다. JSON을 다시 선택해주세요.'); }
 setBusy(false);
