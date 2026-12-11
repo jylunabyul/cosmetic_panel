@@ -10,7 +10,7 @@
     "chat": "/webhook/panel-lab-report"
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "18d382224794",
+  "frontend_build": "6ebb5f052a54",
   "access": "public: no login or access code, as requested by owner",
   "legacy_http_validation": {
     "unauthenticated_http": 200,
@@ -52,11 +52,27 @@
     "chat_chart": "pie",
     "unit_tests_passed": 25,
     "frontend_unchanged": false,
-    "frontend_layout_unchanged": true,
+    "frontend_layout_unchanged": false,
     "frontend_helper_change": "accept server chunk size 10 or legacy 50",
     "agent_batch_size": 10,
     "agent_batch_valid": 10,
     "agent_batch_seconds": 27,
-    "mock_browser_research_valid": 1000
-  }
+    "mock_browser_research_valid": 1000,
+    "agent_research_valid": 100,
+    "agent_research_unique": 100,
+    "agent_research_status": "complete",
+    "structured_strategy": true,
+    "strategy_copies": 3,
+    "cohort_browser_all_responses": 1000,
+    "cohort_browser_female20": 109,
+    "cohort_browser_male30": 95,
+    "mobile_overflow": false
+  },
+  "features": [
+    "all-participant-responses",
+    "sex-and-age-cohort-filters",
+    "cohort-summary",
+    "marketing-target-strategy",
+    "three-proposal-copies"
+  ]
 }

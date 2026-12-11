@@ -21,7 +21,7 @@ test('frontend completes ten-person Agent chunks without changing sample presets
  const report=await runResearchJob({product:{product:'integration',category:'스킨케어',sample_size:100,target:'전체'},request:async body=>{
   const prepared=run('Frontend input',[{body}]).map(x=>x.json);const first=prepared[0];if(first.payload)return first.payload;
   if(body.action==='batch'){batches++;const sample=sampleReport();const rows=prepared.map(t=>({...t,valid:true,answer:{...sample.responses[0].answer,run_id:t.run_id,persona_id:t.persona.persona_id}}));return run('타깃 통계·코드 판정',rows,{'Frontend input':prepared})[0].json.payload;}
-  const strategy=JSON.parse(JSON.stringify(sampleReport().strategy));const ids=first.analysis_input.responses.slice(0,3).map(x=>x.persona_id);const rebase=x=>{if(x&&typeof x==='object'){if(x.evidence_ids)x.evidence_ids=ids;for(const v of Object.values(x))rebase(v);}};rebase(strategy);return run('보고서 생성',[{...first,valid:true,answer:strategy}])[0].json;
+  const strategy=JSON.parse(JSON.stringify(sampleReport().strategy));const ids=first.analysis_input.responses.slice(0,3).map(x=>x.persona_id);const rebase=x=>{if(x&&typeof x==='object'){if(x.evidence_ids)x.evidence_ids=ids;for(const v of Object.values(x))rebase(v);}};rebase(strategy);const strategyPrepared=run('API strategy input',[first])[0].json;assert.equal(strategyPrepared.geminiBody.generationConfig.responseSchema.type,'OBJECT');const raw={statusCode:200,body:{candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(strategy)}]}}]}};return run('API strategy report',[raw],{'API strategy input':[strategyPrepared]})[0].json.payload;
  }});
  assert.equal(batches,10);assert.equal(validateReport(JSON.parse(JSON.stringify(report))).rows.length,100);
 });

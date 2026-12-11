@@ -30,7 +30,7 @@ Gemini calls use a domain-restricted n8n Google Gemini credential. The deploymen
 
 ## Owner-selected Agent workflow
 
-Production now runs both frontend APIs inside `2tln6jZE6UnkUTgD`, selected by the owner. The original panel Agent, strategy Agent, evaluation tools and per-person loop are retained. The old API workflows are deactivated rather than deleted. Frontend HTML, endpoint paths and sample buttons are unchanged. Only the request helper accepts the server-advertised 10-person chunk size, avoiding long Agent requests.
+Production now runs both frontend APIs inside `2tln6jZE6UnkUTgD`, selected by the owner. The original panel Agent, strategy Agent, evaluation tools and per-person loop are retained. API finalization uses schema-constrained Gemini output in the same workflow; the strategy Agent remains available to original chat runs. The old API workflows are deactivated rather than deleted. Frontend HTML, endpoint paths and sample buttons are unchanged. Only the request helper accepts the server-advertised 10-person chunk size, avoiding long Agent requests.
 
 `n8n/original-agent-template.json` preserves the original graph without credential references. `scripts/build-agent-workflow.mjs` upgrades its shared pool/validation logic and adds the frontend plan/batch/finalize and report-question routes, producing `n8n/panel-agent.json`. Deployment attaches private Gemini credentials to model/HTTP nodes, backs up the live workflow, transfers existing paths and activates the selected workflow. Future deployments target this workflow, not the retired API flows.
 
@@ -60,7 +60,14 @@ Each run filters the full pool using the target before seeded Fisher–Yates sam
 
 Reproduce the current mixed pool with `python3 scripts/build-scenario-pool.py`. To replace added scenarios with official NVIDIA rows later, use `python3 scripts/expand-panel-pool.py --fetch` or `--input path/to/official-rows.json`. Keep the relevant pool versions for historical report replay. The earlier official dataset download was blocked by Cloud network policy; the source importer never silently fabricates official source rows.
 
+## Report review
+
+The response tab lists every selected participant, including failed responses, with sex/age, answer summary and full-detail access. Sex and age-band filters combine with target-group and search filters. Cohort summaries use only valid responses and show their own denominator. Filters affect the response list/cohort summary; the upper report and marketing strategy retain the full-run scope. Reset restores all participants. Marketing targets and three proposal-copy drafts are visible in the overview, and the optional input-copy field captures a message to evaluate.
+
 ## Verified production behavior
+
+- Selected owner workflow: native Agent response collection completed for 100 unique consumers. Stored answers were finalized with schema-constrained strategy output, yielding a complete normalized report and three proposal copies. A 10-person native batch completed in 27 seconds; a 50-person native request returned 503, so API batching is now 10.
+- New report UI: all 1,000 saved live responses rendered; women in their 20s filtered to 109 and men in their 30s to 95. Reset, empty state, full response details and mobile overflow checks passed.
 
 - After removing access-code authentication: both status endpoints returned HTTP 200 without a token; an actual one-consumer Gemini research run completed with strategy, and report Q&A returned a 1,000-person pie chart without a token.
 
