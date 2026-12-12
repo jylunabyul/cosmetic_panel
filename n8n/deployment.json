@@ -10,7 +10,7 @@
     "chat": "/webhook/panel-lab-report"
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "6ebb5f052a54",
+  "frontend_build": "383f492b8194",
   "access": "public: no login or access code, as requested by owner",
   "legacy_http_validation": {
     "unauthenticated_http": 200,
@@ -50,7 +50,7 @@
     "agent_strategy": true,
     "chat_valid": 1000,
     "chat_chart": "pie",
-    "unit_tests_passed": 25,
+    "unit_tests_passed": 29,
     "frontend_unchanged": false,
     "frontend_layout_unchanged": false,
     "frontend_helper_change": "accept server chunk size 10 or legacy 50",
@@ -66,7 +66,11 @@
     "cohort_browser_all_responses": 1000,
     "cohort_browser_female20": 109,
     "cohort_browser_male30": 95,
-    "mobile_overflow": false
+    "mobile_overflow": false,
+    "live_recheck_batch_valid": 10,
+    "live_recheck_batch_seconds": 26,
+    "mock_browser_503_recovery_valid": 1000,
+    "mock_browser_wait_heartbeat": true
   },
   "features": [
     "all-participant-responses",

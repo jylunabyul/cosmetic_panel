@@ -76,3 +76,37 @@ test('provider Retry-After is persisted and respected without repeated requests'
   await assert.rejects(runResearchJob({product:product(100),resume:saved,request:async()=>{requested=true;}}),/대기 중/);
   assert.equal(requested,false);
 });
+test('temporary HTTP 503 recovers within the current batch without replaying completed cohorts',async()=>{
+ const normal=server([]),attempts=[],delays=[];let failed=false;
+ const result=await runResearchJob({product:product(100),waitForRetry:async ms=>delays.push(ms),request:async body=>{
+  if(body.action==='batch'){attempts.push(body.offset);if(body.offset===50&&!failed){failed=true;throw Object.assign(Error('upstream unavailable'),{status:503});}}
+  return normal(body);
+ }});
+ assert.equal(result.stats.n_valid,100);assert.deepEqual(attempts,[0,50,50]);assert.deepEqual(delays,[2000]);
+});
+test('network failure during finalization retries only finalization',async()=>{
+ const normal=server([]),calls=[];let failed=false;
+ const result=await runResearchJob({product:product(100),waitForRetry:async()=>{},request:async body=>{
+  calls.push(body.action);if(body.action==='finalize'&&!failed){failed=true;throw new TypeError('Failed to fetch');}return normal(body);
+ }});
+ assert.equal(result.stats.n_valid,100);assert.deepEqual(calls,['plan','batch','batch','finalize','finalize']);
+});
+test('exhausted transport retries preserve the exact failed offset and allow a later resume',async()=>{
+ const normal=server([]);let saved,attempts=0;
+ await assert.rejects(runResearchJob({product:product(100),store:x=>{saved=JSON.parse(JSON.stringify(x));},waitForRetry:async()=>{},request:async body=>{
+  if(body.action==='batch'&&body.offset===50){attempts++;throw Object.assign(Error('gateway error'),{status:502});}return normal(body);
+ }}),/HTTP 502/);
+ assert.equal(attempts,3);assert.equal(saved.next_offset,50);assert.equal(saved.responses.length,50);assert.equal(saved.last_error.action,'batch');assert.equal(saved.last_error.http_status,502);
+ const calls=[];const result=await runResearchJob({product:product(100),resume:saved,request:server(calls)});
+ assert.equal(result.stats.n_valid,100);assert.deepEqual(calls.map(x=>[x.action,x.offset]),[['batch',50],['finalize',undefined]]);
+});
+test('transport Retry-After and permanent configuration failures are not retried blindly',async()=>{
+ const normal=server([]);let saved,calls=0;
+ await assert.rejects(runResearchJob({product:product(100),store:x=>{saved=JSON.parse(JSON.stringify(x));},request:async body=>{
+  if(body.action==='batch'){calls++;throw Object.assign(Error('quota'),{status:429,retryAfterSeconds:120});}return normal(body);
+ }}),/120초 후/);
+ assert.equal(calls,1);assert.ok(saved.retry_not_before>Date.now());
+ let waits=0;
+ await assert.rejects(runResearchJob({product:product(100),waitForRetry:async()=>waits++,request:async()=>{throw Object.assign(Error('invalid credentials'),{status:401});}}),/invalid credentials/);
+ assert.equal(waits,0);
+});
