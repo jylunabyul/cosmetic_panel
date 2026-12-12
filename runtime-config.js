@@ -1,1 +1,1 @@
-window.PANEL_CONFIG = {"mode":"pages","chatURL":"https://n8n-production-3e2d1.up.railway.app/webhook/panel-lab-report","analysisURL":"https://n8n-production-3e2d1.up.railway.app/webhook/panel-lab-runs","production":true,"buildVersion":"6ebb5f052a54"};
+window.PANEL_CONFIG = {"mode":"pages","chatURL":"https://n8n-production-3e2d1.up.railway.app/webhook/panel-lab-report","analysisURL":"https://n8n-production-3e2d1.up.railway.app/webhook/panel-lab-runs","production":true,"buildVersion":"383f492b8194"};
