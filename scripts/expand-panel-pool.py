@@ -39,8 +39,9 @@ def fetch_rows():
 
 def expand(rows, original, source_note):
     # Keep all original IDs/UUIDs and ordering so historical reports remain valid.
-    panels = original["panels"][:50]
-    seen = {p["source_uuid"] for p in panels}
+    legacy = original.get("legacy_panels") or json.loads(json.dumps(original["panels"][:50]))
+    panels = []
+    seen = set()
     candidates = []
     fields = ["uuid", "first_name", "middle_name", "last_name", "sex", "age", "occupation", "region", "district", "income_bracket", "economic_activity_status", "family_type", "persona", "professional_persona", "finance_persona", "hobbies_and_interests"]
     for row in rows:
@@ -49,25 +50,26 @@ def expand(rows, original, source_note):
             continue
         if not isinstance(row.get("age"), (int, float)) or not 18 <= row["age"] <= 100:
             continue
-        required = ["sex", "occupation", "region", "district", "persona", "first_name", "last_name"]
+        required = ["sex", "occupation", "district", "persona"]
         if any(not isinstance(row.get(k), str) or not row[k] for k in required):
             continue
         if row["sex"] not in ["여자", "남자"]:
             continue
         seen.add(uid)
-        candidates.append({k: row.get(k) for k in fields})
-    if len(candidates) < 950:
-        raise ValueError(f"Need 950 additional unique adult profiles; found {len(candidates)}. Repository was not changed.")
+        candidates.append(row.copy())
+    if len(candidates) < 1000:
+        raise ValueError(f"Need 1000 official unique adult profiles; found {len(candidates)}. Repository was not changed.")
     random.Random(42).shuffle(candidates)
-    for source in candidates[:950]:
+    for source in candidates[:1000]:
         uid = source["uuid"]
         number = int(hashlib.sha256(uid.encode()).hexdigest(), 16)
         income = next((group for group, values in original.get("income_groups", {}).items() if source.get("income_bracket") in values), "미분류")
         panels.append({
             "persona_id": f"P{len(panels)+1:04d}", "source_uuid": uid,
-            "name": source["last_name"] + (source.get("middle_name") or "") + source["first_name"],
-            "source_profile": source,
-            "selection": {"age_band": int(source["age"]) // 10 * 10, "geography": "수도권" if source["region"] in ["서울", "경기", "인천"] else "비수도권", "income_group": income, "life_group": "미분류", "life_group_note": "별도 생활단계 추정 없음"},
+            "name": ((source.get("last_name") or "") + (source.get("middle_name") or "") + (source.get("first_name") or "")) or f"패널 {len(panels)+1:04d}",
+            "source_profile": {**source, "region": source.get("region") or str(source.get("district", "")).split("-")[0]},
+            "provenance": {"kind": "nvidia_source", "dataset": DATASET, "revision": source_note.get("revision_before"), "license": "cc-by-4.0", "source_url": "https://huggingface.co/datasets/"+DATASET, "record_sha256": hashlib.sha256(json.dumps(source,ensure_ascii=False,sort_keys=True).encode()).hexdigest(), "normalization_note": "이름 미제공 시 패널 번호 표시. region은 district의 광역지역에서 유도. 소득 등 누락 원본 속성은 추정하지 않음."},
+            "selection": {"age_band": int(source["age"]) // 10 * 10, "geography": "수도권" if (source.get("region") or source.get("district", "").split("-")[0]) in ["서울", "경기", "인천"] else "비수도권", "income_group": income, "life_group": "미분류", "life_group_note": "별도 생활단계 추정 없음"},
             "simulation_assumptions": {
                 "label": "추가 시뮬레이션 가정 — NVIDIA 원본 정보 아님",
                 "skin_type": ["건성", "지성", "복합성", "중성"][number % 4],
@@ -79,11 +81,11 @@ def expand(rows, original, source_note):
         })
     assert len(panels) == len({p["source_uuid"] for p in panels}) == 1000
     return {
-        "panel_version": "ko-cosmetics-pool-1000-v2", "pool_size": 1000,
+        "panel_version": "ko-cosmetics-nemotron-official-1000-v1", "pool_size": 1000,
         "source": DATASET, "source_url": "https://huggingface.co/datasets/" + DATASET,
-        "legacy_panel_version": "ko-cosmetics-50-v1", "legacy_count": 50,
-        "source_provenance": source_note, "seed": 42,
-        "sampling_note": "기존 NGC 50명 보존 + 같은 NVIDIA 한국 합성 소비자 데이터셋의 고유 성인 프로필 950명. 전체 인구를 대표하는 확률표본이 아님. 실행 시 타깃 조건에 맞는 후보에서 무작위 비복원 추출.",
+        "legacy_panel_version": "ko-cosmetics-50-v1", "legacy_count": 50, "legacy_panels": legacy,
+        "source_provenance": {"archived_legacy_count":50,"official_hf_count":1000,**source_note}, "seed": 42, "source_attribution": "NVIDIA · Nemotron-Personas-Korea (CC BY 4.0)",
+        "sampling_note": "공식 NVIDIA Nemotron-Personas-Korea에서 확인한 고유 성인 프로필 1000명. 기존 50명은 과거 리포트 조회용 별도 보관이며 활성 풀에 포함하지 않음. 이름·소득 등 원본 미제공 항목은 생성하지 않음. 전체 인구를 대표하는 확률표본이 아님. 실행 시 타깃 조건에 맞는 후보에서 무작위 비복원 추출.",
         "income_groups": original.get("income_groups", {}), "panels": panels,
     }
 
@@ -101,6 +103,8 @@ def main():
     if args.input:
         raw = args.input.read_bytes()
         rows, provenance = read_rows(args.input), {"input_sha256": hashlib.sha256(raw).hexdigest(), "dataset": DATASET}
+        sidecar=args.input.parent / "provenance.json"
+        if sidecar.exists():provenance.update(json.loads(sidecar.read_text()))
     else:
         rows, revisions = fetch_rows()
         provenance = {"dataset": DATASET, "dataset_git_revisions": revisions, "downloaded_rows": len(rows), "split": "train", "offset": 0}

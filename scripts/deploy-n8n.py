@@ -22,6 +22,14 @@ def private_write(path, value):
 
 
 def main():
+    # The official dataset release uses the isolated persisted workflow; never overwrite
+    # the old public workflow with the large legacy Agent export by accident.
+    import re, runpy
+    html = (ROOT / "public/index.html").read_text()
+    match = re.search(r'<script[^>]*id="panel-data"[^>]*>(.*?)</script>', html, re.S)
+    if match and json.loads(match[1]).get("source") == "nvidia/Nemotron-Personas-Korea":
+        runpy.run_path(str(ROOT / "scripts/deploy-nemotron-v3.py"), run_name="__main__")
+        return
     api_key = os.environ.get("n8n_cosmetic_panel")
     gemini_key = os.environ.get("GEMINI_API")
     if not api_key or not gemini_key:

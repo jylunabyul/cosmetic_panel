@@ -1,0 +1,18 @@
+{
+  "status": "implementation-complete-live-validation-blocked",
+  "model": "gemini-3.1-flash-lite",
+  "pool_version": "ko-cosmetics-nemotron-official-1000-v1",
+  "official_source_count": 1000,
+  "invented_source_profiles": 0,
+  "concurrency_per_batch": 3,
+  "sample_size_ui": 100,
+  "unit_tests": 35,
+  "live_test_expected": 100,
+  "live_test_valid_saved": 60,
+  "live_test_completed": false,
+  "live_failure": "n8n webhook execution and large workflow creation return generic HTTP 500; exact cause requires server logs",
+  "public_frontend_published": false,
+  "source_audit": "/workspace/panel-data/nemotron-korea/source-audit.json",
+  "profile_registry_compression": "lossless lz-string, round-trip checked",
+  "validation_workflow_id": "kl8hzx4qhzc3jtBh"
+}

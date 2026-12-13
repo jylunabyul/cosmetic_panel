@@ -69,7 +69,7 @@ export function prepareQuery(input) {
 export async function askReport(input, env, fetcher = fetch) {
   if (!env.GEMINI_API) throw Object.assign(new Error('서버에 GEMINI_API 환경변수를 설정해주세요.'), { status: 503 });
   const { data, geminiBody } = prepareQuery(input);
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new Error('GEMINI_MODEL 설정을 확인하세요.');
   let response;
   try {

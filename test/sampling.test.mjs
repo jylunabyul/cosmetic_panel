@@ -10,12 +10,12 @@ const core = scripts.filter(s => !s[1].includes('panel-data')).map(s => s[2]).jo
 const { C, D } = vm.runInNewContext(core + '\n({C:Cosmetics,D:PanelDomain})');
 const context = (target = '전체', seed = 'test-seed', count = 50) => C.parseInput(JSON.stringify({ product: '테스트 선크림', category: '선케어', price: 24000, target }), { model: 'test', context_token_limit: 128000, sample_size: count }, seed);
 
-test('pool contains 1,000 unique identities and explicitly identifies every additional synthetic profile', () => {
+test('pool contains 1,000 unique NVIDIA identities and no procedurally generated source profiles', () => {
   assert.equal(pool.panels.length, 1000);
   assert.equal(new Set(pool.panels.map(p => p.persona_id)).size, 1000);
   assert.equal(new Set(pool.panels.map(p => p.source_uuid)).size, 1000);
-  assert.equal(pool.panels.filter(p => p.provenance.kind === 'nvidia_source').length, 50);
-  assert.equal(pool.panels.filter(p => p.provenance.kind === 'additional_synthetic').length, 950);
+  assert.equal(pool.panels.filter(p => p.provenance.kind === 'nvidia_source').length, 1000);
+  assert.equal(pool.panels.filter(p => p.provenance.kind === 'additional_synthetic').length, 0);
 });
 test('targeted sampling draws only matching candidates without replacement and replays with the same seed', () => {
   const ctx = context('20대 여성');
@@ -52,7 +52,7 @@ test('sampling record governs normalization, missing counts and tamper detection
   assert.throws(() => D.normalize(forged, pool), /추출 기록/);
 });
 test('legacy fixed-50 reports remain readable with original IDs/UUIDs', () => {
-  const legacyPool = { ...pool, panels: pool.panels.slice(0, 50), panel_version: 'ko-cosmetics-50-v1' };
+  const legacyPool = { ...pool, panels: pool.legacy_panels || pool.panels.slice(0, 50), panel_version: 'ko-cosmetics-50-v1' };
   const legacy = JSON.parse(JSON.stringify(D.demo({ product: '기존 제품', category: '선케어', price: 24000, target: '전체' }, legacyPool, 'legacy-test')));
   delete legacy.sampling;
   const normalized = D.normalize(legacy, pool);

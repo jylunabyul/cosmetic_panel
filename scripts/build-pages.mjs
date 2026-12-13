@@ -14,13 +14,14 @@ const panel = scripts.find(s => s[1].includes('panel-data'))[2];
 const core = scripts.filter(s => !s[1].includes('panel-data')).map(s => s[2]).join('\n').split("'use strict';")[0];
 await writeFile(new URL('report-domain.js', out), `const panel=${panel};\n${core}\nexport { panel, Cosmetics, PanelDomain };\n`);
 const base = 'https://n8n-production-3e2d1.up.railway.app/webhook/';
-const config = { mode: 'pages', chatURL: base + 'panel-lab-report', analysisURL: base + 'panel-lab-runs', production: true, buildVersion };
+const endpointStem = JSON.parse(panel).source === 'nvidia/Nemotron-Personas-Korea' ? 'panel-lab-v3' : 'panel-lab';
+const config = { mode: 'pages', chatURL: base + endpointStem + '-report', analysisURL: base + endpointStem + '-runs', production: true, buildVersion };
 // Production uses public n8n Webhooks; all model credentials stay server-side.
 await writeFile(new URL('runtime-config.js', out), 'window.PANEL_CONFIG = ' + JSON.stringify(config) + ';\n');
 const relative = s => s.replaceAll('href="/dashboard"', 'href="./index.html"').replaceAll('href="/chat"', 'href="./chat.html"').replaceAll('href="/chat.css"', 'href="./chat.css"').replaceAll('src="/chat.js"', 'src="./chat.js"').replaceAll("from '/charts.js'", "from './charts.js'");
 let index = relative(dashboard).replace('</head>', '<script src="./runtime-config.js"></script></head>');
 index = index.replace('id="server-url" type="text"', 'id="server-url" type="url"');
-index = index.replace('placeholder="/api/panel-runs"', `placeholder="${base}panel-lab-runs"`);
+index = index.replace('placeholder="/api/panel-runs"', `placeholder="${base}${endpointStem}-runs"`);
 index = index.replace("new URL(value||'/api/panel-runs',location.origin)", 'new URL(value)');
 index = index.replace("if(!['https:','http:'].includes(url.protocol)", "if(url.protocol!=='https:'");
 index = index.replace(/fetch\('\/api\/config',[\s\S]*?\.catch\(\(\)=>\{\}\);/, "// Static Pages: no Node API or server-side configuration fetch.\n");
