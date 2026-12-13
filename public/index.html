@@ -155,11 +155,11 @@ const Cosmetics = (() => {
   const arr={type:'array',items:str};
   const object = props => ({type:'object',properties:props,required:Object.keys(props),additionalProperties:false});
   function panelSchema(t) {return object({run_id:{type:'string',enum:[t.run_id]},persona_id:{type:'string',enum:[t.persona.persona_id]},intent:{type:'integer',minimum:1,maximum:7},decision:{type:'string',enum:['구매','보류','비구매']},reason:str,likes:arr,barriers:arr,information_needed:arr,fair_price_krw:num,preferred_channel:str,message_reaction:str,improvement:str,category_evaluation:str});}
-  function analysisSchema(){const cited=object({text:str,evidence_ids:arr});return object({summary:cited,disagreements:{type:'array',items:cited},primary_target:cited,secondary_target:cited,positioning:cited,pricing:cited,channels:cited,improvements:cited,copies:{type:'array',items:cited},validation:{type:'array',items:cited},action_reason:cited});}
+  function analysisSchema(t){const cited=object({text:str,evidence_ids:{type:'array',minItems:1,maxItems:8,items:{type:'string',enum:t.analysis_input.responses.map(r=>r.persona_id)}}});return object({summary:cited,disagreements:{type:'array',minItems:1,maxItems:3,items:cited},primary_target:cited,secondary_target:cited,positioning:cited,pricing:cited,channels:cited,improvements:cited,copies:{type:'array',minItems:3,maxItems:3,items:cited},validation:{type:'array',minItems:1,maxItems:4,items:cited},action_reason:cited});}
   function buildRequest(t,prompt) {
     let user,schema,cap;
     if(t.kind==='panel') {user={run_id:t.run_id,persona_id:t.persona.persona_id,source_profile:t.persona.source_profile,simulation_assumptions:t.persona.simulation_assumptions,product:t.product,previous_format_error:t.last_error||null};schema=panelSchema(t);cap=t.config.panel_max_completion_tokens;}
-    else {user=t.analysis_input;schema=analysisSchema();cap=t.config.analysis_max_completion_tokens;}
+    else {user=t.analysis_input;schema=analysisSchema(t);cap=t.config.analysis_max_completion_tokens;}
     const messages=[{role:'system',content:prompt},{role:'user',content:JSON.stringify(user)}];
     const request={model:t.config.model,messages,response_format:{type:'json_schema',json_schema:{name:t.kind==='panel'?'cosmetics_panel':'cosmetics_strategy',strict:true,schema}},max_completion_tokens:cap};
     // UTF-8 byte count is a deliberately conservative upper bound; no silent truncation.
@@ -356,6 +356,7 @@ const num=v=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString
 const money=v=>v==null?'판단 유보':num(v)+'원';
 const pageConfig=window.PANEL_CONFIG||{};
 const production=pageConfig.mode==='pages'&&pageConfig.production!==false;
+if(production){try{const old=JSON.parse(sessionStorage.getItem('panel-lab-job')||'null');if(old&&(old.plan?.sampling?.pool_version!==panel.panel_version||old.plan?.model!==(pageConfig.model||'gemini-3.1-flash-lite')))sessionStorage.removeItem('panel-lab-job');}catch{sessionStorage.removeItem('panel-lab-job');}}
 const state={accessToken:'',connected:false,resumeRequested:null,category:'선케어',mode:production?'server':'demo',endpoint:production?pageConfig.analysisURL:'',report:null,history:[],busy:false,controller:null,tab:'overview',group:'target',customTarget:null,baseline:'',search:'',filter:'all',cohortSex:'',cohortAge:''};
 function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon));}
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('visible'),3400);}

@@ -1,4 +1,4 @@
-"""Deploy isolated Nemotron v3 endpoints. Does not touch the existing live workflow."""
+"""Deploy Nemotron v3 endpoints to the workflow recorded in private state."""
 import json,os,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,7 +13,9 @@ def main():
  for node in source['nodes']:
   if node['type']=='n8n-nodes-base.httpRequest':
    p=node['parameters'];p.pop('headerParameters',None);p['sendHeaders']=False
-   if node['name'] in ['Read stored rows','Upsert stored rows','Allocate response rows','Read official profiles']:
+   if node['name']=='Load official pool':
+    p['authentication']='none';p.pop('genericAuthType',None);node.pop('credentials',None)
+   elif node['name'] in ['Read stored rows','Upsert stored rows','Allocate response rows','Read official profiles']:
     node['credentials']={'httpHeaderAuth':state['storage_credential']}
    else:
     p['authentication']='predefinedCredentialType';p['nodeCredentialType']='googlePalmApi';node['credentials']={'googlePalmApi':legacy['gemini_credential']}
@@ -25,6 +27,6 @@ def main():
   result=call('POST','/workflows',payload);state['workflow_id']=result['id'];save()
  call('POST','/workflows/'+state['workflow_id']+'/activate',{})
  assert call('GET','/workflows/'+state['workflow_id'])['active']
- print('Activated isolated validation workflow:',state['workflow_id'])
+ print('Activated workflow:',state['workflow_id'])
  print('Endpoints: /webhook/panel-lab-v3-runs and /webhook/panel-lab-v3-report')
 if __name__=='__main__':main()

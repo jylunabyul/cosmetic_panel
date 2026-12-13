@@ -6,11 +6,11 @@
     "chat": "2tln6jZE6UnkUTgD"
   },
   "webhooks": {
-    "research": "/webhook/panel-lab-runs",
-    "chat": "/webhook/panel-lab-report"
+    "research": "/webhook/panel-lab-v3-runs",
+    "chat": "/webhook/panel-lab-v3-report"
   },
   "secrets": "All credential values remain in n8n/private ignored files; none are included in this record.",
-  "frontend_build": "383f492b8194",
+  "frontend_build": "757c82954883",
   "access": "public: no login or access code, as requested by owner",
   "legacy_http_validation": {
     "unauthenticated_http": 200,
@@ -43,7 +43,14 @@
     "research": "LfszTtk8sR41qIIk",
     "chat": "63Pppcyc9BSyd1zC"
   },
-  "validation": {
+  "features": [
+    "all-participant-responses",
+    "sex-and-age-cohort-filters",
+    "cohort-summary",
+    "marketing-target-strategy",
+    "three-proposal-copies"
+  ],
+  "previous_validation": {
     "status_http": 200,
     "agent_smoke_valid": 1,
     "agent_smoke_status": "complete",
@@ -72,11 +79,27 @@
     "mock_browser_503_recovery_valid": 1000,
     "mock_browser_wait_heartbeat": true
   },
-  "features": [
-    "all-participant-responses",
-    "sex-and-age-cohort-filters",
-    "cohort-summary",
-    "marketing-target-strategy",
-    "three-proposal-copies"
-  ]
+  "validation": {
+    "run_id": "n8n-plan-27741",
+    "model": "gemini-3.1-flash-lite",
+    "pool": "ko-cosmetics-nemotron-official-1000-v1",
+    "status": "complete",
+    "valid": 100,
+    "normalized": 100,
+    "stored_rows": 100,
+    "unique_stored": 100,
+    "cache_hits": 10,
+    "cache_seconds": 7,
+    "elapsed_seconds": 155,
+    "copies": 3,
+    "strategy_retry_completed": true,
+    "unit_tests": 36,
+    "official_source_count": 1000,
+    "invented_source_profiles": 0,
+    "concurrency_per_batch": 3,
+    "sample_size_ui": 100,
+    "workflow_id": "2tln6jZE6UnkUTgD",
+    "elapsed_note": "Initial 100-response validation including failed strategy; strategy succeeded after schema fix without re-evaluating consumers",
+    "public_frontend_published": true
+  }
 }

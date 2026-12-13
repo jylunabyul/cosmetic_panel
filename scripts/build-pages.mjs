@@ -15,7 +15,7 @@ const core = scripts.filter(s => !s[1].includes('panel-data')).map(s => s[2]).jo
 await writeFile(new URL('report-domain.js', out), `const panel=${panel};\n${core}\nexport { panel, Cosmetics, PanelDomain };\n`);
 const base = 'https://n8n-production-3e2d1.up.railway.app/webhook/';
 const endpointStem = JSON.parse(panel).source === 'nvidia/Nemotron-Personas-Korea' ? 'panel-lab-v3' : 'panel-lab';
-const config = { mode: 'pages', chatURL: base + endpointStem + '-report', analysisURL: base + endpointStem + '-runs', production: true, buildVersion };
+const config = { mode: 'pages', chatURL: base + endpointStem + '-report', analysisURL: base + endpointStem + '-runs', production: true, model: 'gemini-3.1-flash-lite', poolVersion: JSON.parse(panel).panel_version, buildVersion };
 // Production uses public n8n Webhooks; all model credentials stay server-side.
 await writeFile(new URL('runtime-config.js', out), 'window.PANEL_CONFIG = ' + JSON.stringify(config) + ';\n');
 const relative = s => s.replaceAll('href="/dashboard"', 'href="./index.html"').replaceAll('href="/chat"', 'href="./chat.html"').replaceAll('href="/chat.css"', 'href="./chat.css"').replaceAll('src="/chat.js"', 'src="./chat.js"').replaceAll("from '/charts.js'", "from './charts.js'");

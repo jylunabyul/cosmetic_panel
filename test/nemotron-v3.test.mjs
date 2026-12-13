@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';import {sampleReport} from '../report-engine.mjs';
 const flow=JSON.parse(await readFile(new URL('../n8n/nemotron-v3.json',import.meta.url)));const code=name=>flow.nodes.find(n=>n.name===name).parameters.jsCode;
-const run=(name,input,previous={})=>vm.runInNewContext('(function(){'+code(name)+'\n})()',{module:{exports:{}},$input:{first:()=>({json:input[0]}),all:()=>input.map(json=>({json}))},$:key=>({first:()=>({json:previous[key][0]}),all:()=>previous[key].map(json=>({json}))}),$execution:{id:'v3-test'}},{timeout:5000});
+const officialPool=JSON.parse(await readFile(new URL('../public/nemotron-pool.json',import.meta.url)));
+const run=(name,input,previous={})=>{previous={'Validate loaded pool':[officialPool],...previous};return vm.runInNewContext('(function(){'+code(name)+'\n})()',{module:{exports:{}},$input:{first:()=>({json:input[0]}),all:()=>input.map(json=>({json}))},$:key=>({first:()=>({json:previous[key][0]}),all:()=>previous[key].map(json=>({json}))}),$execution:{id:'v3-test'}},{timeout:5000});};
 const product={product:'보습 크림',category:'스킨케어',price:24000,target:'전체',sample_size:100};
 test('v3 allocates one pending storage row per selected NVIDIA identity before acknowledging plan',()=>{
  const wrapper=run('Frontend input',[{body:{action:'plan',product}}])[0].json;assert.equal(wrapper.payload.plan.model,'gemini-3.1-flash-lite');const slots=run('Prepare response slots',[wrapper])[0].json;assert.equal(slots.data.length,100);assert.equal(new Set(slots.data.map(x=>x.row_key)).size,100);assert.ok(slots.data.every(x=>x.error_kind==='pending'&&!x.valid));assert.equal(flow.connections['Confirm stored result'].main[0][0].node,'Needs response slots?');
@@ -10,4 +11,10 @@ test('v3 excludes cached people from model requests and merges cached and new re
 });
 test('storage transport failures cannot be acknowledged as a successful consumer batch',()=>{
  const result=run('Confirm stored result',[{error:'connection lost'}],{'Prepare table writes':[{result:{status:200,payload:{status:'batch_complete'}}}]})[0].json;assert.equal(result.status,503);assert.equal(run('Confirm response slots',[{statusCode:200,body:{success:true,insertedRows:100}}],{'Prepare response slots':[{data:Array(100),result:{status:202,payload:{}}} ]})[0].json.status,202);assert.throws(()=>run('Confirm response slots',[{statusCode:200,body:{count:99}}],{'Prepare response slots':[{data:Array(100),result:{status:202,payload:{}}} ]}),/인원/);
+});
+test('strategy schema restricts citations to supplied evidence and requires exactly three copies',()=>{
+ const task={kind:'analysis',analysis_allowed:true,analysis_input:{responses:[{persona_id:'P0359'},{persona_id:'P0913'}]},config:{model:'gemini-3.1-flash-lite',context_token_limit:128000,analysis_max_completion_tokens:8192}};
+ const schema=run('API strategy input',[task])[0].json.geminiBody.generationConfig.responseSchema;
+ assert.deepEqual(Array.from(schema.properties.validation.items.properties.evidence_ids.items.enum),['P0359','P0913']);
+ assert.equal(schema.properties.copies.minItems,3);assert.equal(schema.properties.copies.maxItems,3);
 });
