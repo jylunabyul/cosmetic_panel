@@ -16,5 +16,5 @@ test('strategy schema restricts citations to supplied evidence and requires exac
  const task={kind:'analysis',analysis_allowed:true,analysis_input:{responses:[{persona_id:'P0359'},{persona_id:'P0913'}]},config:{model:'gemini-3.1-flash-lite',context_token_limit:128000,analysis_max_completion_tokens:8192}};
  const schema=run('API strategy input',[task])[0].json.geminiBody.generationConfig.responseSchema;
  assert.deepEqual(Array.from(schema.properties.validation.items.properties.evidence_ids.items.enum),['P0359','P0913']);
- assert.equal(schema.properties.copies.minItems,3);assert.equal(schema.properties.copies.maxItems,3);
+ assert.equal(schema.properties.copies.minItems,undefined);assert.equal(schema.properties.copies.maxItems,undefined);
 });

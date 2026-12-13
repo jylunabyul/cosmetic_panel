@@ -19,7 +19,7 @@
           "allowedOrigins": "https://jylunabyul.github.io"
         }
       },
-      "webhookId": "b5d3b671-cb87-414c-b681-e836c1b22be3"
+      "webhookId": "07fcac5b-4e58-4dc9-ba8f-b78630df4ef3"
     },
     {
       "id": "prepare-query",
@@ -53,7 +53,7 @@
           },
           "conditions": [
             {
-              "id": "94f1dab2-2d26-4ec8-a36b-8736d205c34a",
+              "id": "77caf357-7d1a-4efa-8595-d391b224de5e",
               "leftValue": "={{ $json.kind === \"chat\" }}",
               "rightValue": true,
               "operator": {
