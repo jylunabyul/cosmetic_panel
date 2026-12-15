@@ -1,5 +1,5 @@
-import { chartSVG, format } from './charts.js?v=5f39392c4f9b';
-import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=5f39392c4f9b';
+import { chartSVG, format } from './charts.js?v=e56cffaf29c4';
+import { backendJSON, pagesMode, productionMode, getChatURL, setConnection } from './backend.js?v=e56cffaf29c4';
 
 const $ = s => document.querySelector(s);
 const state = { report: null, meta: null, questions: [], busy: false, available: false };
