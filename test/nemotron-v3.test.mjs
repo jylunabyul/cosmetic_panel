@@ -12,6 +12,14 @@ test('v3 excludes cached people from model requests and merges cached and new re
 test('storage transport failures cannot be acknowledged as a successful consumer batch',()=>{
  const result=run('Confirm stored result',[{error:'connection lost'}],{'Prepare table writes':[{result:{status:200,payload:{status:'batch_complete'}}}]})[0].json;assert.equal(result.status,503);assert.equal(run('Confirm response slots',[{statusCode:200,body:{success:true,insertedRows:100}}],{'Prepare response slots':[{data:Array(100),result:{status:202,payload:{}}} ]})[0].json.status,202);assert.throws(()=>run('Confirm response slots',[{statusCode:200,body:{count:99}}],{'Prepare response slots':[{data:Array(100),result:{status:202,payload:{}}} ]}),/인원/);
 });
+test('v3 accepts the etc category with an optional detail and passes it to panel tasks',()=>{
+ const etc={product:'바디 로션',category:'기타',category_detail:'바디케어',price:24000,target:'전체',sample_size:100};
+ const plan=run('Frontend input',[{body:{action:'plan',product:etc}}])[0].json.payload.plan;
+ assert.equal(plan.product.category,'기타');assert.equal(plan.product.category_detail,'바디케어');
+ assert.equal(plan.product.category_question,'바디케어 제품으로서 사용 목적·사용 편의·차별성·가격 대비 가치·신뢰와 필요한 정보를 평가하세요.');
+ const plain=run('Frontend input',[{body:{action:'plan',product:{...product,category:'기타'}}}])[0].json.payload.plan;
+ assert.equal(plain.product.category,'기타');assert.equal(plain.product.category_detail,undefined);assert.ok(plain.product.category_question.startsWith('사용 목적'));
+});
 test('strategy schema restricts citations to supplied evidence and requires exactly three copies',()=>{
  const task={kind:'analysis',analysis_allowed:true,analysis_input:{responses:[{persona_id:'P0359'},{persona_id:'P0913'}]},config:{model:'gemini-3.1-flash-lite',context_token_limit:128000,analysis_max_completion_tokens:8192}};
  const schema=run('API strategy input',[task])[0].json.geminiBody.generationConfig.responseSchema;

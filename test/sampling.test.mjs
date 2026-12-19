@@ -60,3 +60,34 @@ test('legacy fixed-50 reports remain readable with original IDs/UUIDs', () => {
   assert.equal(normalized.panel_version, 'ko-cosmetics-50-v1');
   assert.equal(normalized.sampling, null);
 });
+
+test('category control exposes an etc option with an optional detail input', () => {
+  assert.match(html, /data-category="기타"[^>]*>기타</);
+  assert.match(html, /id="category-detail-field"[^>]*hidden/);
+  assert.match(html, /id="category-detail"[^>]*maxlength="40"/);
+});
+
+test('etc category accepts any cosmetics type with an optional detail and keeps existing categories intact', () => {
+  const parse = (category, extra = {}) => C.parseInput(JSON.stringify({ product: '테스트 제품', category, price: 24000, target: '전체', ...extra }), { model: 'test', context_token_limit: 128000, sample_size: 50 }, 'etc-seed');
+  for (const category of ['스킨케어', '색조', '선케어', '기타']) {
+    const parsed = parse(category);
+    assert.equal(parsed.valid, true);
+    assert.equal(parsed.product.category, category);
+    assert.ok(parsed.product.category_question.length > 0);
+    assert.ok(!('category_detail' in parsed.product));
+  }
+  assert.ok(parse('스킨케어').product.category_question.includes('보습'));
+  assert.ok(parse('색조').product.category_question.includes('색상'));
+  assert.ok(parse('선케어').product.category_question.includes('SPF/PA'));
+  assert.ok(parse('기타').product.category_question.startsWith('사용 목적'));
+  const bodyCare = parse('기타', { category_detail: '바디케어' });
+  assert.equal(bodyCare.valid, true);
+  assert.equal(bodyCare.product.category, '기타');
+  assert.equal(bodyCare.product.category_detail, '바디케어');
+  assert.equal(bodyCare.product.category_question, '바디케어 제품으로서 사용 목적·사용 편의·차별성·가격 대비 가치·신뢰와 필요한 정보를 평가하세요.');
+  assert.equal(parse('기타', { category_detail: '립케어' }).product.category, '기타');
+  assert.equal(parse('색조', { category_detail: '바디케어' }).product.category_detail, undefined);
+  assert.equal(parse('기타', { category_detail: '가'.repeat(41) }).valid, false);
+  const demo = D.demo({ product: '테스트 향수', category: '기타', category_detail: '향수', price: 39000, target: '전체', sample_size: 3 }, pool, 'etc-demo');
+  assert.ok(demo.responses.every(r => r.answer.category_evaluation.includes('향수')));
+});
