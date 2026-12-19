@@ -16,7 +16,7 @@ const Cosmetics = (() => {
     if(s) total+=Number(s);
     if(!Number.isSafeInteger(total)||total<=0||total>100000000) throw Error('가격 범위를 확인하세요.'); return total;
   }
-  const aliases={product:['제품','제품 설명','제품 컨셉','컨셉','상품','product','concept'],category:['카테고리','category'],volume:['용량','volume'],price:['가격','판매가','price'],features:['특징','성분','features'],evidence:['입증 자료','입증자료','evidence'],target:['타깃','타겟','예상 타깃','target'],copy:['카피','광고 카피','copy']};
+  const aliases={product:['제품','제품 설명','제품 컨셉','컨셉','상품','product','concept'],category:['카테고리','category'],volume:['용량','volume'],price:['가격','판매가','price'],features:['특징','성분','features'],evidence:['입증 자료','입증자료','evidence'],target:['타깃','타겟','예상 타깃','target'],copy:['카피','광고 카피','copy'],category_detail:['카테고리 상세','세부 종류','기타 세부 종류','category_detail']};
   const categoryQuestions = {
     '스킨케어':'보습·제형·성분 설명·루틴 적합성·신뢰 근거를 평가하되 실제 효능은 확정하지 마세요.',
     '색조':'색상 선택지·발색 기대·지속력 근거·휴대성·수정 화장 편의성을 평가하세요. 실제 사용 경험을 만들지 마세요.',
@@ -45,11 +45,14 @@ const Cosmetics = (() => {
       if(typeof f.product!=='string'||!f.product.trim())throw Error('제품: 항목에 제품 설명을 입력하세요.');
       for(const [k,v] of Object.entries(f))if(k!=='price'&&typeof v!=='string')throw Error(k+' 항목은 문자열이어야 합니다.');
       const product={...Object.fromEntries(Object.keys(aliases).map(k=>[k,k==='price'?price(f.price):String(f[k]??'').trim()])),};
+      if(!product.category_detail) delete product.category_detail;
+      if(product.category_detail&&product.category_detail.length>40) throw Error('카테고리 세부 종류는 40자 이내로 입력하세요.');
       product.target_spec=parseTarget(product.target);
       product.sample_size=config.sample_size??50;
       const cat=product.category||product.product;
       product.category=/선크림|선케어|자외선|선스틱/.test(cat)?'선케어':/색조|립|틴트|파운데이션|쿠션|아이섀도|마스카라/.test(cat)?'색조':/스킨케어|크림|세럼|토너|앰플|보습|에센스|클렌/.test(cat)?'스킨케어':'기타';
-      product.category_question=categoryQuestions[product.category];
+      if(product.category!=='기타') delete product.category_detail;
+      product.category_question=product.category==='기타'&&product.category_detail?product.category_detail+' 제품으로서 '+categoryQuestions['기타']:categoryQuestions[product.category];
       if(!config.model || !Number.isInteger(config.context_token_limit)||config.context_token_limit<4096)throw Error('실행 설정의 모델 및 context_token_limit을 확인하세요.');
       return {valid:true,run_id:String(runId),started_at:new Date().toISOString(),config,product};
     } catch(e){return {valid:false,status:'input_error',output:'입력을 확인해 주세요: '+e.message};}
@@ -245,14 +248,14 @@ const Cosmetics = (() => {
 const PanelDomain = ((C)=>{
  const config={model:'ui-demo',context_token_limit:128000,panel_max_completion_tokens:2048,analysis_max_completion_tokens:4096,smoke_test_count:50,validation_source:'mock'};
  function context(product,runId,source='mock'){
-  const fields={제품:product.product,카테고리:product.category||'',용량:product.volume||'',가격:product.price??'미정',특징:product.features||'', '입증 자료':product.evidence||'',타깃:product.target||'',카피:product.copy||''};
+  const fields={제품:product.product,카테고리:product.category||'','카테고리 상세':product.category_detail||'',용량:product.volume||'',가격:product.price??'미정',특징:product.features||'', '입증 자료':product.evidence||'',타깃:product.target||'',카피:product.copy||''};
   const c=C.parseInput(JSON.stringify(fields),{...config,sample_size:product.sample_size??50,validation_source:source},runId);if(!c.valid)throw Error(c.output);c.product.sample_size=product.sample_size??50;return c;
  }
  function demo(product,panel,runId){
   const ctx=context(product,runId),tasks=C.tasks(ctx,panel);let matched=0,other=0;
   const rows=tasks.map(t=>{
    const isTarget=C.targetMatch(t.persona,t.product.target_spec)===true;const score=isTarget?[6,5,4,6,5,6,5,4,6][matched++%9]:[3,4,2,5,3,4,6][other++%7];
-   const a={run_id:runId,persona_id:t.persona.persona_id,intent:score,decision:score>=5?'구매':score===4?'보류':'비구매',reason:score>=5?'일상 루틴에 맞을 가능성이 있지만 실제 사용감은 샘플로 확인하고 싶다.':score===4?'가격과 사용감 정보를 더 본 뒤 결정하고 싶다.':'지금 쓰는 제품을 바꿀 필요성이 충분히 전달되지 않았다.',likes:['간결한 사용 콘셉트','일상에서 쓰기 쉬운 구성'],barriers:['사용감 근거 부족','기존 제품과의 차이'],information_needed:['실제 사용성 평가 자료','성분 및 용량 정보'],fair_price_krw:Math.max(1,Math.round((product.price||24000)*[.85,.9,1,.95][other%4]/1000)*1000),preferred_channel:t.persona.simulation_assumptions.purchase_channel,message_reaction:'기능을 나열하기보다 일상에서 얻는 편익을 설명해 주면 좋겠다.',improvement:'구매 전에 확인할 수 있는 소용량 체험 옵션',category_evaluation:ctx.product.category==='선케어'?'백탁과 덧바름에 관한 실제 사용 정보가 필요하다.':ctx.product.category==='색조'?'색상 선택지와 지속력에 관한 실제 사용 정보가 필요하다.':'제형과 루틴 적합성을 실제 샘플로 확인하고 싶다.'};
+   const a={run_id:runId,persona_id:t.persona.persona_id,intent:score,decision:score>=5?'구매':score===4?'보류':'비구매',reason:score>=5?'일상 루틴에 맞을 가능성이 있지만 실제 사용감은 샘플로 확인하고 싶다.':score===4?'가격과 사용감 정보를 더 본 뒤 결정하고 싶다.':'지금 쓰는 제품을 바꿀 필요성이 충분히 전달되지 않았다.',likes:['간결한 사용 콘셉트','일상에서 쓰기 쉬운 구성'],barriers:['사용감 근거 부족','기존 제품과의 차이'],information_needed:['실제 사용성 평가 자료','성분 및 용량 정보'],fair_price_krw:Math.max(1,Math.round((product.price||24000)*[.85,.9,1,.95][other%4]/1000)*1000),preferred_channel:t.persona.simulation_assumptions.purchase_channel,message_reaction:'기능을 나열하기보다 일상에서 얻는 편익을 설명해 주면 좋겠다.',improvement:'구매 전에 확인할 수 있는 소용량 체험 옵션',category_evaluation:ctx.product.category==='선케어'?'백탁과 덧바름에 관한 실제 사용 정보가 필요하다.':ctx.product.category==='색조'?'색상 선택지와 지속력에 관한 실제 사용 정보가 필요하다.':ctx.product.category_detail?ctx.product.category_detail+' 제품으로서 사용 목적과 사용 편의를 실제 샘플로 확인하고 싶다.':'제형과 루틴 적합성을 실제 샘플로 확인하고 싶다.'};
    return C.inspect(t,{statusCode:200,headers:{},body:{choices:[{finish_reason:'stop',message:{content:JSON.stringify(a)}}]}});
   });
   const b=C.aggregate(rows,tasks),evidence=rows.filter(r=>r.valid&&C.targetMatch(r.persona,ctx.product.target_spec)&&r.answer.intent>=5).slice(0,3).map(r=>r.persona.persona_id);if(!evidence.length)evidence.push(rows[0].persona.persona_id);
